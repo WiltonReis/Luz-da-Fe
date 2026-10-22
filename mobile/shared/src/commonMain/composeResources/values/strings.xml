@@ -1,0 +1,224 @@
+<resources>
+    <string name="app_name">Palavra do Dia</string>
+
+    <!-- Navegação -->
+    <string name="nav_today">Hoje</string>
+    <string name="nav_prayers">Orações</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="nav_listen">Palavra do Dia</string>
+    <string name="nav_listen_description">Ouvir a Palavra do Dia narrada</string>
+
+    <!-- Palavra do Dia narrada -->
+    <string name="listen_heading">Ouça a Palavra de hoje</string>
+    <string name="listen_play">Ouvir</string>
+    <string name="listen_pause">Pausar</string>
+    <string name="listen_speed">Velocidade %1$s</string>
+    <string name="listen_locked_title">Exclusivo Premium</string>
+    <string name="listen_locked_body">Assinantes ouvem a Palavra do Dia narrada todos os dias: trecho bíblico, reflexão e oração.</string>
+    <string name="listen_see_plans">Ver planos</string>
+    <string name="action_back">Voltar</string>
+
+    <!-- Saudação -->
+    <string name="greeting_morning">Bom dia</string>
+    <string name="greeting_afternoon">Boa tarde</string>
+    <string name="greeting_evening">Boa noite</string>
+
+    <!-- Home / Palavra do Dia -->
+    <string name="daily_word_label">Palavra do Dia</string>
+    <string name="daily_word_reflection">Reflexão</string>
+    <string name="daily_word_prayer">Oração do dia</string>
+    <string name="daily_word_previous">Dia anterior</string>
+    <string name="daily_word_next">Próximo dia</string>
+    <string name="daily_word_today_badge">Hoje</string>
+    <string name="daily_word_unavailable">Ainda não há uma Palavra do Dia para esta data.</string>
+    <string name="date_format">%1$s, %2$d de %3$s</string>
+    <string name="daily_word_calendar">Calendário</string>
+
+    <!-- Calendário -->
+    <string name="calendar_title">Escolha um dia</string>
+    <string name="calendar_previous_month">Mês anterior</string>
+    <string name="calendar_next_month">Próximo mês</string>
+    <string name="calendar_month_year">%1$s de %2$d</string>
+    <string name="calendar_go_today">Ir para hoje</string>
+    <string name="calendar_premium_hint">Dias com cadeado: assista a um anúncio para abrir o dia ou assine o Premium para ver tudo.</string>
+    <string name="calendar_see_plans">Ver planos</string>
+    <string name="calendar_locked_day">Dia %1$d, bloqueado: abre com anúncio ou Premium</string>
+
+    <!-- Ações -->
+    <string name="action_share">Compartilhar</string>
+    <string name="action_favorite">Favoritar</string>
+    <string name="action_unfavorite">Remover dos favoritos</string>
+    <string name="action_read_prayer">Ler oração</string>
+
+    <!-- Compartilhamento -->
+    <string name="share_invite">Compartilhe esta oração com alguém.</string>
+    <string name="share_download">Baixe o aplicativo:</string>
+
+    <!-- Orações -->
+    <string name="prayers_title">Orações</string>
+    <string name="prayers_all">Todas</string>
+    <string name="prayer_category_morning">Manhã</string>
+    <string name="prayer_category_afternoon">Tarde</string>
+    <string name="prayer_category_night">Dormir</string>
+    <string name="prayer_category_meal">Refeição</string>
+    <string name="prayer_category_gratitude">Agradecimento</string>
+    <string name="prayer_category_protection">Proteção</string>
+    <string name="prayer_category_family">Família</string>
+    <string name="prayer_category_healing">Cura</string>
+    <string name="prayer_category_peace">Paz</string>
+    <string name="prayer_not_found">Oração não encontrada.</string>
+    <string name="prayers_tab_everyday">Para cada momento</string>
+    <string name="prayers_tab_traditional">Tradicionais</string>
+    <string name="prayer_traditional_label">Tradicional</string>
+    <string name="prayer_reading_time">%1$d min</string>
+    <string name="prayer_listen_title">Ouvir oração</string>
+    <string name="prayer_listen_with_ad">Grátis com um anúncio · Premium sem anúncio</string>
+    <string name="prayer_listen_premium_only">Exclusivo Premium</string>
+    <string name="prayer_listen_offer_title">Ouvir esta oração?</string>
+    <string name="prayer_listen_offer_body">Assista a um anúncio curto até o fim para ouvir a oração narrada.\n\nVale enquanto você estiver nesta oração: ao sair, será preciso assistir de novo.</string>
+    <string name="prayer_listen_premium_hint">Com o Premium você ouve todas as orações, sem anúncios.</string>
+    <string name="listen_speed_button">Mudar velocidade</string>
+
+    <!-- Favoritos -->
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty_title">Nenhum favorito ainda</string>
+    <string name="favorites_empty_body">Toque no coração de uma oração ou da Palavra do Dia para guardá-la aqui.</string>
+    <string name="favorites_sync_hint">Entre com sua conta Google para guardar seus favoritos com segurança e não perdê-los ao trocar de celular.</string>
+    <string name="favorites_section_daily_words">Palavras do Dia</string>
+    <string name="favorites_section_prayers">Orações</string>
+
+    <!-- Anúncio (placeholder) -->
+    <string name="ad_label">Anúncio</string>
+    <string name="ad_placeholder">Espaço reservado para anúncio. Assinantes Premium não veem anúncios.</string>
+    <string name="ad_remove">Remover anúncios</string>
+    <string name="ad_video_close_in">Você pode fechar em %1$d s</string>
+    <string name="ad_video_close">Fechar anúncio</string>
+    <string name="ad_video_placeholder">Vídeo do anunciante</string>
+    <string name="ad_video_learn_more">Saiba mais</string>
+    <string name="ad_video_prototype">Simulação de anúncio em vídeo (AdMob)</string>
+    <string name="ad_rewarded_countdown">Recompensa em %1$d s</string>
+    <string name="ad_rewarded_earned">Pronto! Feche para continuar.</string>
+    <string name="ad_rewarded_prototype">Simulação de anúncio premiado (AdMob)</string>
+
+    <!-- Desbloqueio por anúncio -->
+    <string name="unlock_title">Ver a Palavra deste dia?</string>
+    <string name="unlock_body">Assista a um anúncio curto até o fim para abrir a Palavra de %1$s.\n\nO acesso vale enquanto você estiver neste dia: ao sair, será preciso assistir de novo.</string>
+    <string name="unlock_premium_hint">Com o Premium você acessa todo o histórico, sem anúncios.</string>
+    <string name="unlock_watch">Assistir anúncio</string>
+    <string name="unlock_not_now">Agora não</string>
+    <string name="unlock_see_plans">Ver planos</string>
+    <string name="unlock_problem_not_completed">O dia só é liberado quando o anúncio é assistido até o fim.</string>
+    <string name="unlock_problem_no_ad">Nenhum anúncio disponível agora. Tente novamente em instantes.</string>
+    <string name="unlocked_by_ad_notice">Dia liberado por anúncio. Ao sair dele, volta a ficar bloqueado.</string>
+
+    <!-- Premium -->
+    <string name="premium_title">Palavra do Dia Premium</string>
+    <string name="premium_subtitle">Apoie o projeto e tenha uma experiência sem distrações.</string>
+    <string name="premium_benefit_no_ads">Sem anúncios</string>
+    <string name="premium_benefit_archive">Todas as Palavras do Dia anteriores, sem anúncio</string>
+    <string name="premium_benefit_support">Ajude a manter o app e novos conteúdos</string>
+    <string name="premium_benefit_audio">Palavra do Dia e orações narradas, sem anúncio</string>
+    <string name="premium_price_per_month">%1$s por mês</string>
+    <string name="premium_subscribe">Assinar Premium</string>
+    <string name="premium_sign_in_to_subscribe">Entrar com Google para assinar</string>
+    <string name="premium_cancel_anytime">Cancele quando quiser pela Google Play. A cobrança é feita pela sua conta Google.</string>
+    <string name="premium_active_title">Você é Premium</string>
+    <string name="premium_active_body">Obrigado por apoiar o projeto! Os anúncios foram removidos.</string>
+    <string name="premium_purchase_failed">Não foi possível concluir a assinatura. Tente novamente.</string>
+    <string name="premium_loading_offer">Carregando oferta…</string>
+
+    <!-- Cabeçalho -->
+    <string name="header_guest">Visitante</string>
+    <string name="header_plan_free">Gratuito</string>
+    <string name="header_plan_premium">Premium</string>
+    <string name="header_plan_description">Seu plano: %1$s. Toque para ver os planos.</string>
+    <string name="header_open_profile">Abrir perfil</string>
+
+    <!-- Planos -->
+    <string name="plans_title">Planos</string>
+    <string name="plans_subtitle">Escolha como você quer usar o Palavra do Dia.</string>
+    <string name="plans_current_badge">Seu plano atual</string>
+    <string name="plan_free_name">Gratuito</string>
+    <string name="plan_free_price">Grátis</string>
+    <string name="plan_free_feature_daily_word">Palavra do Dia dos últimos 7 dias; dias anteriores com anúncio</string>
+    <string name="plan_free_feature_prayers">Orações, favoritos e compartilhamento; ouvir orações com anúncio</string>
+    <string name="plan_free_feature_reminder">Lembrete diário</string>
+    <string name="plan_free_feature_ads">Exibe anúncios</string>
+    <string name="plan_premium_name">Premium</string>
+    <string name="plan_period_monthly">Mensal</string>
+    <string name="plan_period_yearly">Anual</string>
+    <string name="plan_price_suffix_monthly">/mês</string>
+    <string name="plan_price_suffix_yearly">/ano</string>
+    <string name="plan_premium_feature_everything_free">Tudo do plano Gratuito</string>
+    <string name="plan_subscribe">Assinar</string>
+    <string name="plan_manage_in_store">Gerencie ou cancele a assinatura na Google Play.</string>
+    <string name="plans_free_downgrade_hint">Para voltar ao Gratuito, cancele a assinatura na Google Play. O Premium continua até o fim do período pago.</string>
+    <string name="plans_no_offers">Nenhum plano disponível no momento. Tente novamente mais tarde.</string>
+
+    <!-- Perfil / Configurações -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_section_account">Conta</string>
+    <string name="profile_guest">Você está usando o app sem conta.</string>
+    <string name="profile_sign_in_google">Entrar com Google</string>
+    <string name="profile_signed_in_as">Conectado como %1$s</string>
+    <string name="profile_sign_out">Sair</string>
+    <string name="profile_section_plan">Plano</string>
+    <string name="profile_plan_free">Gratuito (com anúncios)</string>
+    <string name="profile_plan_premium">Premium</string>
+    <string name="profile_go_premium">Ver planos</string>
+    <string name="profile_simulate_expiration">Simular fim da assinatura</string>
+    <string name="profile_section_reminder">Lembrete diário</string>
+    <string name="profile_reminder_switch">Receber a Palavra do Dia</string>
+    <string name="profile_reminder_time">Horário: %1$s</string>
+    <string name="profile_section_about">Sobre</string>
+    <string name="profile_credits">Créditos e licenças</string>
+    <string name="profile_privacy">Política de privacidade</string>
+    <string name="profile_terms">Termos de uso</string>
+    <string name="profile_version">Versão protótipo — dados de exemplo</string>
+    <string name="profile_delete_account">Excluir minha conta</string>
+
+    <string name="credits_body">Textos bíblicos: Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 4.0 Brasil (CC BY 4.0). Fonte: ebible.org/porbr2018. O texto não foi alterado.\n\nOrações e reflexões deste protótipo são textos de exemplo.</string>
+    <string name="placeholder_document_body">Documento ainda não redigido. Será revisado por profissional de direito antes do lançamento.</string>
+
+    <string name="delete_account_title">Excluir conta?</string>
+    <string name="delete_account_body">Seus favoritos e dados da conta serão apagados. Isso não pode ser desfeito.\n\nAtenção: excluir a conta não cancela a assinatura na Google Play. Cancele-a antes em Play Store › Pagamentos e assinaturas.</string>
+    <string name="delete_account_confirm">Excluir conta</string>
+    <string name="dialog_cancel">Cancelar</string>
+    <string name="dialog_close">Fechar</string>
+
+    <string name="prototype_banner">Protótipo: login, assinatura e anúncios são simulados.</string>
+
+    <string-array name="weekdays">
+        <item>segunda-feira</item>
+        <item>terça-feira</item>
+        <item>quarta-feira</item>
+        <item>quinta-feira</item>
+        <item>sexta-feira</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+    <string-array name="weekday_initials_sunday_first">
+        <item>D</item>
+        <item>S</item>
+        <item>T</item>
+        <item>Q</item>
+        <item>Q</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
+    <string-array name="months">
+        <item>janeiro</item>
+        <item>fevereiro</item>
+        <item>março</item>
+        <item>abril</item>
+        <item>maio</item>
+        <item>junho</item>
+        <item>julho</item>
+        <item>agosto</item>
+        <item>setembro</item>
+        <item>outubro</item>
+        <item>novembro</item>
+        <item>dezembro</item>
+    </string-array>
+</resources>

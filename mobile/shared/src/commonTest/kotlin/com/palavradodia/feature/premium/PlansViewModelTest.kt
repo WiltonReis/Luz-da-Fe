@@ -1,0 +1,158 @@
+package com.palavradodia.feature.premium
+
+import com.palavradodia.core.entitlement.EntitlementStore
+import com.palavradodia.core.entitlement.Entitlements
+import com.palavradodia.core.entitlement.Plan
+import com.palavradodia.core.entitlement.PurchaseVerifier
+import com.palavradodia.core.platform.BillingClientFacade
+import com.palavradodia.core.platform.BillingPeriod
+import com.palavradodia.core.platform.GoogleSignInClient
+import com.palavradodia.core.platform.PremiumOffer
+import com.palavradodia.core.platform.PurchaseResult
+import com.palavradodia.core.platform.SignInResult
+import com.palavradodia.core.session.SessionStore
+import com.palavradodia.core.session.UserSession
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlansViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val entitlements = EntitlementStore()
+    private val sessions = SessionStore()
+    private val verifier = FakeVerifier()
+    private val monthly = PremiumOffer("premium", "monthly", "R$ 7,90", BillingPeriod.MONTHLY)
+    private val yearly = PremiumOffer("premium", "yearly", "R$ 79,90", BillingPeriod.YEARLY)
+
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(
+        offers: List<PremiumOffer> = listOf(monthly),
+        purchase: PurchaseResult = PurchaseResult.Success("token-1"),
+        signIn: SignInResult = SignInResult.Success("id-token", "Ana"),
+        billing: FakeBilling = FakeBilling(offers, purchase),
+    ) = PlansViewModel(billing, verifier, FakeSignIn(signIn), entitlements, sessions)
+
+    /** uiState usa WhileSubscribed: precisa de um coletor ativo para refletir mudanças. */
+    private fun TestScope.observe(vm: PlansViewModel) = backgroundScope.launch { vm.uiState.collect {} }
+
+    @Test
+    fun listsEveryOfferReturnedByTheStore() = runTest(dispatcher) {
+        val vm = viewModel(offers = listOf(monthly, yearly))
+        observe(vm)
+
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.isLoadingOffers)
+        assertEquals(listOf(monthly, yearly), vm.uiState.value.offers)
+    }
+
+    @Test
+    fun reflectsCurrentPlanFromEntitlements() = runTest(dispatcher) {
+        val vm = viewModel()
+        observe(vm)
+        advanceUntilIdle()
+        assertEquals(Plan.FREE, vm.uiState.value.currentPlan)
+
+        entitlements.update(Entitlements.Premium)
+        advanceUntilIdle()
+
+        assertEquals(Plan.PREMIUM, vm.uiState.value.currentPlan)
+    }
+
+    @Test
+    fun purchasesTheChosenOfferAndBecomesPremiumOnlyAfterVerification() = runTest(dispatcher) {
+        sessions.signedIn(UserSession("Ana"))
+        val billing = FakeBilling(listOf(monthly, yearly), PurchaseResult.Success("token-1"))
+        val vm = viewModel(billing = billing)
+
+        vm.subscribe(yearly)
+        advanceUntilIdle()
+
+        assertEquals(yearly, billing.purchasedOffer)
+        assertEquals("token-1", verifier.verifiedToken)
+        assertEquals(Plan.PREMIUM, entitlements.entitlements.value.plan)
+    }
+
+    @Test
+    fun signsInBeforePurchasingWhenThereIsNoSession() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        vm.subscribe(monthly)
+        advanceUntilIdle()
+
+        assertNotNull(sessions.session.value)
+        assertEquals(Plan.PREMIUM, entitlements.entitlements.value.plan)
+    }
+
+    @Test
+    fun cancelledSignInDoesNotStartPurchase() = runTest(dispatcher) {
+        val billing = FakeBilling(listOf(monthly), PurchaseResult.Success("token-1"))
+        val vm = viewModel(signIn = SignInResult.Cancelled, billing = billing)
+
+        vm.subscribe(monthly)
+        advanceUntilIdle()
+
+        assertNull(billing.purchasedOffer)
+        assertNull(verifier.verifiedToken)
+        assertEquals(Plan.FREE, entitlements.entitlements.value.plan)
+    }
+
+    @Test
+    fun failedPurchaseKeepsFreePlanAndFlagsError() = runTest(dispatcher) {
+        sessions.signedIn(UserSession("Ana"))
+        val vm = viewModel(purchase = PurchaseResult.Failed("billing unavailable"))
+        observe(vm)
+
+        vm.subscribe(monthly)
+        advanceUntilIdle()
+
+        assertEquals(Plan.FREE, entitlements.entitlements.value.plan)
+        assertTrue(vm.uiState.value.purchaseFailed)
+        assertNull(vm.uiState.value.purchasingBasePlanId)
+    }
+
+    class FakeBilling(
+        private val offers: List<PremiumOffer>,
+        private val purchase: PurchaseResult,
+    ) : BillingClientFacade {
+        var purchasedOffer: PremiumOffer? = null
+        override suspend fun getPremiumOffers() = offers
+        override suspend fun purchase(offer: PremiumOffer): PurchaseResult {
+            purchasedOffer = offer
+            return purchase
+        }
+    }
+
+    private class FakeVerifier : PurchaseVerifier {
+        var verifiedToken: String? = null
+        override suspend fun verify(purchaseToken: String): Entitlements {
+            verifiedToken = purchaseToken
+            return Entitlements.Premium
+        }
+    }
+
+    private class FakeSignIn(private val result: SignInResult) : GoogleSignInClient {
+        override suspend fun signIn() = result
+    }
+}
