@@ -54,6 +54,32 @@ class ShareTextBuilderTest {
     }
 
     @Test
+    fun imageCaptionCarriesReferenceAndLinkButNotTheVerseAlreadyInTheImage() {
+        val dailyWord = DailyWord(
+            id = "dw",
+            date = LocalDate(2026, 10, 21),
+            title = "Não temas",
+            passage = Passage(PassageReference("Isaías", 41, 10), "Não temas, porque eu estou contigo.", "BLIVRE"),
+            reflection = "…",
+            prayer = prayer,
+        )
+
+        val text = builder.forDailyWordImage(dailyWord, copy)
+
+        assertEquals(
+            """
+            Isaías 41:10 (BLIVRE)
+
+            🙏 Compartilhe esta oração com alguém.
+
+            Baixe o aplicativo:
+            https://play.google.com/store/apps/details?id=com.example.app&referrer=utm_source%3Dshare%26utm_medium%3Dapp%26utm_campaign%3Ddaily_word_image
+            """.trimIndent(),
+            text,
+        )
+    }
+
+    @Test
     fun longBodyIsTruncatedWithEllipsisButKeepsLink() {
         val long = prayer.copy(body = "a".repeat(100))
 

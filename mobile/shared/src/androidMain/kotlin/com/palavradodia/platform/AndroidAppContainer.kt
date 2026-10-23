@@ -12,6 +12,8 @@ fun createAndroidAppContainer(context: Context): AppContainer {
         shareLauncher = AndroidShareLauncher(appContext),
         applicationId = appContext.packageName,
         installedAt = Instant.fromEpochMilliseconds(firstInstallTimeMillis(appContext)),
+        database = createAppDatabase(appContext),
+        reminderScheduler = WorkManagerDailyReminderScheduler(appContext),
     )
 }
 

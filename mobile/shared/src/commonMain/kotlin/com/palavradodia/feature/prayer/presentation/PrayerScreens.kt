@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.palavradodia.app.AppContainer
 import com.palavradodia.core.designsystem.AdBannerPlaceholder
+import com.palavradodia.core.designsystem.AddToPlaylistButton
 import com.palavradodia.core.designsystem.FavoriteButton
 import com.palavradodia.core.designsystem.LoadingBox
 import com.palavradodia.core.designsystem.NarrationPlayerBar
@@ -63,7 +64,7 @@ import com.palavradodia.resources.share_invite
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PrayersRoute(container: AppContainer, onOpenPrayer: (String) -> Unit) {
+fun PrayersRoute(container: AppContainer, onOpenPrayer: (String) -> Unit, onAddToPlaylist: (String) -> Unit) {
     val viewModel = viewModel { PrayersViewModel(container.prayerRepository, container.favoritesRepository) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     PrayersScreen(
@@ -72,6 +73,7 @@ fun PrayersRoute(container: AppContainer, onOpenPrayer: (String) -> Unit) {
         onSelectCategory = viewModel::selectCategory,
         onToggleFavorite = viewModel::toggleFavorite,
         onOpenPrayer = onOpenPrayer,
+        onAddToPlaylist = onAddToPlaylist,
     )
 }
 
@@ -82,6 +84,7 @@ fun PrayersScreen(
     onSelectCategory: (PrayerCategory?) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenPrayer: (String) -> Unit,
+    onAddToPlaylist: (String) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         PalavraTopBar(stringResource(Res.string.prayers_title))
@@ -136,6 +139,7 @@ fun PrayersScreen(
                         onClick = { onOpenPrayer(prayer.id) },
                         isFavorite = prayer.id in state.favoriteIds,
                         onToggleFavorite = { onToggleFavorite(prayer.id) },
+                        onAddToPlaylist = { onAddToPlaylist(prayer.id) },
                     )
                 }
             }
@@ -156,6 +160,7 @@ fun PrayerCard(
     onClick: () -> Unit,
     isFavorite: Boolean? = null,
     onToggleFavorite: () -> Unit = {},
+    onAddToPlaylist: (() -> Unit)? = null,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -174,6 +179,9 @@ fun PrayerCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (onAddToPlaylist != null) {
+                AddToPlaylistButton(onAddToPlaylist)
+            }
             if (isFavorite != null) {
                 FavoriteButton(isFavorite, onToggleFavorite)
             }
@@ -182,7 +190,13 @@ fun PrayerCard(
 }
 
 @Composable
-fun PrayerDetailRoute(container: AppContainer, prayerId: String, onBack: () -> Unit, onOpenPlans: () -> Unit) {
+fun PrayerDetailRoute(
+    container: AppContainer,
+    prayerId: String,
+    onBack: () -> Unit,
+    onOpenPlans: () -> Unit,
+    onAddToPlaylist: (String) -> Unit,
+) {
     val viewModel = viewModel(key = "prayer-$prayerId") {
         PrayerDetailViewModel(
             prayerId,
@@ -224,6 +238,7 @@ fun PrayerDetailRoute(container: AppContainer, prayerId: String, onBack: () -> U
             actions = {
                 val prayer = state.prayer
                 if (prayer != null) {
+                    AddToPlaylistButton { onAddToPlaylist(prayer.id) }
                     FavoriteButton(state.isFavorite, viewModel::toggleFavorite)
                     ShareButton { container.shareLauncher.shareText(container.shareTextBuilder.forPrayer(prayer, copy)) }
                 }

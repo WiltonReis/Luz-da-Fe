@@ -21,11 +21,20 @@ A LGPD classifica **convicção religiosa como dado pessoal sensível** (art. 5�
 | Foto do perfil Google | **não armazenar** | — | — | — |
 | Hash de refresh tokens | `refresh_tokens` | Sessão | execução de contrato | até expiração/revogação |
 | Favoritos | `favorites` | Sincronizar favoritos | **consentimento (dado potencialmente sensível)** | até exclusão |
+| Playlists de orações (nome dado pelo usuário + orações) | `playlists`, `playlist_items` | Montar e sincronizar playlists | **consentimento (dado potencialmente sensível)**; o nome é texto livre e pode conter dado pessoal | até exclusão |
 | Assinatura (produto, estado, purchase token) | `subscriptions`, `subscription_events` | Liberar Premium, auditoria | execução de contrato | até exclusão (+ prazo legal se exigido — verificar) |
 | IP, user agent | logs do proxy/backend | Segurança, abuso | legítimo interesse | 30 dias (proposta) |
-| Preferência de lembrete | dispositivo (DataStore) | Notificação local | — (não sai do aparelho) | local |
+| Favoritos e playlists (cópia local) | dispositivo (Room, `luz_da_fe.db`) | Funcionar sem conta e offline | idem às linhas acima | até o usuário remover ou desinstalar |
+| Preferências do aparelho (onboarding concluído, lembrete ligado e horário) | dispositivo (Room) | Lembrete diário local | — (não sai do aparelho) | local |
 | ID de publicidade, dados de anúncios | SDK AdMob | Anúncios | consentimento via UMP | política do Google |
 | Dados de crash/analytics | D-010 | Qualidade | a definir | a definir |
+
+### Proteções no aparelho
+
+- **Sem backup nem transferência entre aparelhos:** `allowBackup=false` + `dataExtractionRules`/`fullBackupContent` excluindo tudo (`androidApp/src/main/res/xml/`). Favoritos e playlists não vão para o backup do Google. Quando houver conta, a sincronização com o backend repõe os dados num aparelho novo.
+- **Notificação do lembrete com texto genérico** ("Sua Palavra do Dia chegou"): nada do usuário aparece na tela bloqueada.
+- **Imagem compartilhada** fica em `cache/shared_images/` (um arquivo, sobrescrito a cada vez) e só é exposta ao app escolhido no Sharesheet, via `FileProvider` com permissão temporária de leitura.
+- TODO (quando houver conta): sair da conta / excluir conta também deve apagar a cópia local de favoritos e playlists.
 
 ## Serviços de terceiros que recebem dados
 

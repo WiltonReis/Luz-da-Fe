@@ -43,6 +43,7 @@ No Java, os resultados de verificação de compra são bons candidatos a `sealed
 | Anúncios | banner + intersticial (D-012) | nenhum (`AD_FREE`) |
 | Narração da Palavra do Dia (botão central) | bloqueada → Planos | `AUDIO_NARRATION` |
 | Narração das orações | ouvir com anúncio premiado (vale enquanto estiver na oração) | `AUDIO_NARRATION`, sem anúncio |
+| Playlists | criar e **ler em sequência** com banner a cada 2 orações | ler sem anúncio + **ouvir a playlist inteira narrada** (`AUDIO_NARRATION`) |
 
 Regra de datas implementada em `DailyWordAccessPolicy` (app) e a implementar igual no backend.
 

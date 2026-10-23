@@ -1,22 +1,29 @@
 package com.palavradodia.core.reminder
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
+import kotlin.time.Instant
 
+/** Lembrete diário local da Palavra do Dia (D-009). Desligado até o usuário escolher no onboarding. */
 data class ReminderSettings(
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     val time: LocalTime = LocalTime(7, 0),
 )
 
-/** Protótipo: só guarda a preferência. Real: DataStore + DailyReminderScheduler (WorkManager) — D-009. */
-class ReminderSettingsStore {
-    private val state = MutableStateFlow(ReminderSettings())
-    val settings: StateFlow<ReminderSettings> = state.asStateFlow()
-
-    fun setEnabled(enabled: Boolean) = state.update { it.copy(enabled = enabled) }
-
-    fun setTime(time: LocalTime) = state.update { it.copy(time = time) }
+/** Quanto falta para o próximo lembrete: hoje, se o horário ainda não chegou; senão, amanhã. */
+fun delayUntilNextReminder(now: Instant, time: LocalTime, timeZone: TimeZone): Duration {
+    val today = now.toLocalDateTime(timeZone).date
+    val todayAt = today.atTime(time).toInstant(timeZone)
+    val next = if (todayAt > now) todayAt else today.plus(DatePeriod(days = 1)).atTime(time).toInstant(timeZone)
+    return next - now
 }
+
+fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
+
+fun reminderTimeFromMinuteOfDay(minuteOfDay: Int): LocalTime = LocalTime(minuteOfDay / 60, minuteOfDay % 60)

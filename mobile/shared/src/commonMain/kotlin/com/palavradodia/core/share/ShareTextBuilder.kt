@@ -33,6 +33,12 @@ class ShareTextBuilder(
         campaign = "daily_word",
     )
 
+    /** Legenda da imagem da Palavra do Dia: o versículo já está na imagem; aqui vão a referência e o link. */
+    fun forDailyWordImage(dailyWord: DailyWord, copy: ShareCopy): String = buildString {
+        append(dailyWord.passage.referenceWithTranslation())
+        append(invitation(copy, campaign = "daily_word_image"))
+    }
+
     fun storeLink(campaign: String): String =
         "https://play.google.com/store/apps/details?id=$applicationId" +
             "&referrer=utm_source%3Dshare%26utm_medium%3Dapp%26utm_campaign%3D$campaign"
@@ -41,18 +47,14 @@ class ShareTextBuilder(
         append(body)
         if (passage != null) {
             append("\n")
-            append(passage.reference.label)
-            append(" (")
-            append(passage.translationCode)
-            append(")")
+            append(passage.referenceWithTranslation())
         }
-        append("\n\n🙏 ")
-        append(copy.invite)
-        append("\n\n")
-        append(copy.downloadLabel)
-        append("\n")
-        append(storeLink(campaign))
+        append(invitation(copy, campaign))
     }
+
+    private fun invitation(copy: ShareCopy, campaign: String) = "\n\n🙏 ${copy.invite}\n\n${copy.downloadLabel}\n${storeLink(campaign)}"
+
+    private fun Passage.referenceWithTranslation() = "${reference.label} ($translationCode)"
 
     private fun String.truncated(): String =
         if (length <= maxBodyLength) this else take(maxBodyLength).trimEnd() + "…"

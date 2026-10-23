@@ -55,8 +55,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.palavradodia.core.designsystem.PalavraTheme
+import com.palavradodia.core.platform.NotificationPermission
+import com.palavradodia.feature.onboarding.OnboardingRoute
+import androidx.compose.foundation.layout.fillMaxSize
 import com.palavradodia.feature.favorites.presentation.FavoritesRoute
 import com.palavradodia.feature.home.HomeRoute
+import com.palavradodia.feature.playlists.presentation.AddToPlaylistSheet
+import com.palavradodia.feature.playlists.presentation.PlaylistReadingRoute
+import com.palavradodia.feature.playlists.presentation.PlaylistRoute
 import com.palavradodia.feature.prayer.presentation.PrayerDetailRoute
 import com.palavradodia.feature.prayer.presentation.PrayersRoute
 import com.palavradodia.feature.premium.PlansRoute
@@ -78,8 +84,12 @@ private object Routes {
     const val PROFILE = "profile"
     const val PLANS = "plans"
     const val LISTEN = "listen"
+    const val PLAYLIST = "playlists/{id}"
+    const val PLAYLIST_READING = "playlists/{id}/read"
 
     fun prayerDetail(id: String) = "prayers/$id"
+    fun playlist(id: String) = "playlists/$id"
+    fun playlistReading(id: String) = "playlists/$id/read"
 }
 
 private enum class TopLevelDestination(val route: String, val label: StringResource, val icon: ImageVector) {
@@ -93,8 +103,22 @@ private enum class TopLevelDestination(val route: String, val label: StringResou
 }
 
 @Composable
-fun App(container: AppContainer) {
+fun App(container: AppContainer, notificationPermission: NotificationPermission) {
     PalavraTheme {
+        val preferences by container.preferencesStore.preferences.collectAsStateWithLifecycle()
+        val current = preferences
+        when {
+            // Lendo as preferências do disco (instantes): fundo liso, sem piscar o onboarding.
+            current == null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            !current.onboardingCompleted -> OnboardingRoute(container.preferencesStore, notificationPermission)
+            else -> MainApp(container, notificationPermission)
+        }
+    }
+}
+
+@Composable
+private fun MainApp(container: AppContainer, notificationPermission: NotificationPermission) {
+    run {
         val navController = rememberNavController()
         val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
         val topLevel = TopLevelDestination.entries.firstOrNull { it.route == currentRoute }
@@ -103,13 +127,20 @@ fun App(container: AppContainer) {
         val videoAd by container.prototypeVideoAds.showing.collectAsStateWithLifecycle()
         val openPrayer: (String) -> Unit = { id -> navController.navigate(Routes.prayerDetail(id)) }
 
+        // Painel único "Salvar em playlist", aberto de qualquer tela pelo ícone ao lado do coração.
+        var addToPlaylistPrayerId by remember { mutableStateOf<String?>(null) }
+        val addToPlaylist: (String) -> Unit = { id -> addToPlaylistPrayerId = id }
+        addToPlaylistPrayerId?.let { prayerId ->
+            AddToPlaylistSheet(prayerId, container.playlistRepository, onDismiss = { addToPlaylistPrayerId = null })
+        }
+
         // Intersticial ao SAIR de uma oração (voltar para a lista): ponto natural de pausa, sem
         // interromper quem vai rezar. Frequência e exceções em InterstitialAdPolicy.
         var previousRoute by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(currentRoute) {
             val leftPrayer = previousRoute == Routes.PRAYER_DETAIL
             previousRoute = currentRoute
-            if (leftPrayer && (currentRoute == Routes.PRAYERS || currentRoute == Routes.FAVORITES)) {
+            if (leftPrayer && currentRoute in setOf(Routes.PRAYERS, Routes.FAVORITES, Routes.PLAYLIST)) {
                 container.interstitialAdCoordinator.afterContentViewed()
             }
         }
@@ -144,7 +175,7 @@ fun App(container: AppContainer) {
                     NarrationRoute(container, onOpenPlans = { navController.navigate(Routes.PLANS) })
                 }
                 composable(Routes.PRAYERS) {
-                    PrayersRoute(container, onOpenPrayer = openPrayer)
+                    PrayersRoute(container, onOpenPrayer = openPrayer, onAddToPlaylist = addToPlaylist)
                 }
                 composable(
                     Routes.PRAYER_DETAIL,
@@ -156,6 +187,7 @@ fun App(container: AppContainer) {
                         prayerId = id,
                         onBack = { navController.popBackStack() },
                         onOpenPlans = { navController.navigate(Routes.PLANS) },
+                        onAddToPlaylist = addToPlaylist,
                     )
                 }
                 composable(Routes.FAVORITES) {
@@ -163,10 +195,32 @@ fun App(container: AppContainer) {
                         container,
                         onOpenPrayer = openPrayer,
                         onSignIn = { navController.navigateToTopLevel(Routes.PROFILE) },
+                        onAddToPlaylist = addToPlaylist,
+                        onOpenPlaylist = { navController.navigate(Routes.playlist(it)) },
+                    )
+                }
+                composable(Routes.PLAYLIST, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                    val id = entry.savedStateHandle.get<String>("id").orEmpty()
+                    PlaylistRoute(
+                        container,
+                        playlistId = id,
+                        onBack = { navController.popBackStack() },
+                        onOpenPrayer = openPrayer,
+                        onRead = { navController.navigate(Routes.playlistReading(id)) },
+                        onOpenPlans = { navController.navigate(Routes.PLANS) },
+                    )
+                }
+                composable(Routes.PLAYLIST_READING, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                    val id = entry.savedStateHandle.get<String>("id").orEmpty()
+                    PlaylistReadingRoute(
+                        container,
+                        playlistId = id,
+                        onBack = { navController.popBackStack() },
+                        onOpenPlans = { navController.navigate(Routes.PLANS) },
                     )
                 }
                 composable(Routes.PROFILE) {
-                    ProfileRoute(container, onOpenPlans = { navController.navigate(Routes.PLANS) })
+                    ProfileRoute(container, notificationPermission, onOpenPlans = { navController.navigate(Routes.PLANS) })
                 }
                 composable(Routes.PLANS) {
                     PlansRoute(container, onBack = { navController.popBackStack() })

@@ -22,6 +22,13 @@ Baixe o aplicativo:
 - Link no MVP (D-015): URL da Play Store com parâmetro `referrer` contendo UTM, ex.: `https://play.google.com/store/apps/details?id=<applicationId>&referrer=utm_source%3Dshare%26utm_medium%3Dapp%26utm_campaign%3Dprayer`. A Play Console mostra aquisição por campanha UTM sem SDK de analytics. **Confirmar o formato na doc atual da Play Console.**
 - Nenhum identificador do usuário no link (privacidade).
 
+### Palavra do Dia como imagem (feito em 2026-10-22)
+
+- O botão de compartilhar da Palavra do Dia abre uma prévia com **"Compartilhar imagem"** e **"Enviar só o texto"**.
+- Card fixo de **1080 × 1350 px** (4:5 — WhatsApp, Status, Instagram, e serve de material para TikTok), desenhado em Compose num espaço de 360 × 450 dp com densidade própria: sai igual em qualquer celular e tema. Contém versículo, **referência + sigla da tradução** (atribuição), data, nome do app e "Grátis na Play Store".
+- Legenda que acompanha a imagem (`ShareTextBuilder.forDailyWordImage`): referência, convite e link da Play com `utm_campaign=daily_word_image` — permite comparar imagem × texto na Play Console.
+- Android: PNG em `cache/shared_images/palavra-do-dia.png` (sobrescrito), entregue por `FileProvider` com permissão temporária de leitura.
+
 ## Fase 2 (planejado, não implementar)
 
 - Domínio próprio (D-001) servindo `/.well-known/assetlinks.json` → **Android App Links** (`https://<dominio>/o/{slug}` abre a oração no app; sem o app, página web com a oração e botão da Play Store — também ajuda SEO).

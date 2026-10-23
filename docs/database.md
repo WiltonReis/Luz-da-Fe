@@ -51,6 +51,9 @@ daily_words          (id, publish_date UNIQUE, title, reflection,
 favorites            (id, user_id→users, content_type, prayer_id?, daily_word_id?, created_at)
                      CHECK(exatamente um alvo preenchido conforme content_type), UNIQUE por usuário+alvo
 
+playlists            (id, user_id→users, name ≤ 40, created_at, updated_at)
+playlist_items       (playlist_id→playlists, prayer_id→prayers, position, added_at)  PK(playlist_id, prayer_id)
+
 subscriptions        (id, user_id→users, store, product_id, base_plan_id, purchase_token_hash,
                       linked_purchase_token_hash, state, expiry_time, auto_renewing,
                       acknowledged, last_verified_at, created_at, updated_at)

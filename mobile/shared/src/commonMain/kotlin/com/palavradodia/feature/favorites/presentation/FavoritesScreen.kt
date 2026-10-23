@@ -1,6 +1,16 @@
 package com.palavradodia.feature.favorites.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.palavradodia.core.designsystem.FavoriteButton
+import com.palavradodia.feature.playlists.presentation.PlaylistsTab
+import com.palavradodia.resources.favorites_tab_favorites
+import com.palavradodia.resources.favorites_tab_playlists
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,7 +46,9 @@ import com.palavradodia.core.session.SessionStore
 import com.palavradodia.core.session.UserSession
 import com.palavradodia.feature.dailyword.data.DailyWordRepository
 import com.palavradodia.feature.dailyword.domain.DailyWord
+import com.palavradodia.feature.favorites.data.FavoriteKey
 import com.palavradodia.feature.favorites.data.FavoriteType
+import com.palavradodia.feature.favorites.data.dailyWordKey
 import com.palavradodia.feature.favorites.data.FavoritesRepository
 import com.palavradodia.feature.prayer.data.PrayerRepository
 import com.palavradodia.feature.prayer.domain.Prayer
@@ -65,7 +77,7 @@ data class FavoritesUiState(
 }
 
 class FavoritesViewModel(
-    favorites: FavoritesRepository,
+    private val favorites: FavoritesRepository,
     prayerRepository: PrayerRepository,
     dailyWordRepository: DailyWordRepository,
     sessionStore: SessionStore,
@@ -79,6 +91,11 @@ class FavoritesViewModel(
             session = session,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavoritesUiState())
+
+    /** Desmarcar o coração em Favoritos tira o item da lista. */
+    fun unfavoritePrayer(prayerId: String) = favorites.toggle(FavoriteKey(FavoriteType.PRAYER, prayerId))
+
+    fun unfavoriteDailyWord(dailyWord: DailyWord) = favorites.toggle(dailyWordKey(dailyWord))
 }
 
 @Composable
@@ -86,6 +103,8 @@ fun FavoritesRoute(
     container: AppContainer,
     onOpenPrayer: (String) -> Unit,
     onSignIn: () -> Unit,
+    onAddToPlaylist: (String) -> Unit,
+    onOpenPlaylist: (String) -> Unit,
 ) {
     val viewModel = viewModel {
         FavoritesViewModel(
@@ -96,50 +115,86 @@ fun FavoritesRoute(
         )
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    FavoritesScreen(state, onOpenPrayer, onSignIn)
+    var tab by rememberSaveable { mutableStateOf(0) }
+
+    Column(Modifier.fillMaxSize()) {
+        PalavraTopBar(stringResource(Res.string.favorites_title))
+        PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(Res.string.favorites_tab_favorites)) })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(Res.string.favorites_tab_playlists)) })
+        }
+        if (tab == 0) {
+            FavoritesList(
+                state = state,
+                onOpenPrayer = onOpenPrayer,
+                onSignIn = onSignIn,
+                onUnfavoritePrayer = viewModel::unfavoritePrayer,
+                onUnfavoriteDailyWord = viewModel::unfavoriteDailyWord,
+                onAddToPlaylist = onAddToPlaylist,
+            )
+        } else {
+            PlaylistsTab(container.playlistRepository, onOpenPlaylist)
+        }
+    }
 }
 
 @Composable
-fun FavoritesScreen(
+fun FavoritesList(
     state: FavoritesUiState,
     onOpenPrayer: (String) -> Unit,
     onSignIn: () -> Unit,
+    onUnfavoritePrayer: (String) -> Unit,
+    onUnfavoriteDailyWord: (DailyWord) -> Unit,
+    onAddToPlaylist: (String) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        PalavraTopBar(stringResource(Res.string.favorites_title))
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.session == null) {
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(stringResource(Res.string.favorites_sync_hint), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = onSignIn, modifier = Modifier.align(Alignment.End)) {
-                                Text(stringResource(Res.string.profile_sign_in_google))
-                            }
+    LazyColumn(
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 48.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (state.session == null) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(Res.string.favorites_sync_hint), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onSignIn, modifier = Modifier.align(Alignment.End)) {
+                            Text(stringResource(Res.string.profile_sign_in_google))
                         }
                     }
                 }
             }
-            if (state.isEmpty) {
-                item { EmptyFavorites() }
-            }
-            if (state.dailyWords.isNotEmpty()) {
-                item { SectionLabel(stringResource(Res.string.favorites_section_daily_words)) }
-                items(state.dailyWords, key = { it.id }) { word ->
-                    SectionCard(Modifier) {
-                        Text(formatLongDate(word.date), style = MaterialTheme.typography.labelMedium)
-                        Text(word.title, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "${word.passage.reference.label} (${word.passage.translationCode})",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+        }
+        if (state.isEmpty) {
+            item { EmptyFavorites() }
+        }
+        if (state.dailyWords.isNotEmpty()) {
+            item { SectionLabel(stringResource(Res.string.favorites_section_daily_words)) }
+            items(state.dailyWords, key = { it.id }) { word ->
+                SectionCard(Modifier) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(formatLongDate(word.date), style = MaterialTheme.typography.labelMedium)
+                            Text(word.title, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "${word.passage.reference.label} (${word.passage.translationCode})",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        FavoriteButton(isFavorite = true, onToggle = { onUnfavoriteDailyWord(word) })
                     }
                 }
             }
-            if (state.prayers.isNotEmpty()) {
-                item { SectionLabel(stringResource(Res.string.favorites_section_prayers)) }
-                items(state.prayers, key = { it.id }) { prayer -> PrayerCard(prayer, onClick = { onOpenPrayer(prayer.id) }) }
+        }
+        if (state.prayers.isNotEmpty()) {
+            item { SectionLabel(stringResource(Res.string.favorites_section_prayers)) }
+            items(state.prayers, key = { it.id }) { prayer ->
+                PrayerCard(
+                    prayer = prayer,
+                    onClick = { onOpenPrayer(prayer.id) },
+                    isFavorite = true,
+                    onToggleFavorite = { onUnfavoritePrayer(prayer.id) },
+                    onAddToPlaylist = { onAddToPlaylist(prayer.id) },
+                )
             }
         }
     }

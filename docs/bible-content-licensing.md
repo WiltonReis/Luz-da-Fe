@@ -32,7 +32,12 @@ Fontes: <https://ebible.org/porbr2018/copyright.htm>, <https://ebible.org/poronb
 
 ## Orações tradicionais (D-022)
 
-Pai Nosso, Ave-Maria, Glória, Credo (Símbolo dos Apóstolos), Salve-Rainha, Santo Anjo, Oração de São Francisco e Oração a São Miguel. Os textos-base são antigos (domínio público), mas **traduções litúrgicas oficiais** em português podem ser protegidas e diferem levemente das versões populares. O protótipo usa versões populares de uso comum. Antes do lançamento: confirmar a fonte de cada texto e revisar a redação. Nota: a Oração de São Francisco é de autoria anônima do início do século XX (atribuída ao santo) — exibida como "Atribuída a São Francisco de Assis".
+19 orações no protótipo: Sinal da Cruz, Pai Nosso, Ave-Maria, Glória ao Pai, Credo, Vinde Espírito Santo, Santo Anjo, Angelus, Rainha do Céu, Salve-Rainha, À vossa proteção, Lembrai-vos, Magnificat, Alma de Cristo, Ato de contrição, Oração de São Francisco, Oração a São Miguel, Bênção de Arão e "Pelos que já partiram" (Descanso eterno).
+
+- **Textos da tradição** (domínio público na origem): usadas as **versões populares no Brasil**, conferidas em 2026-10-22 com o Compêndio do Catecismo da Igreja Católica, apêndice "Orações comuns" (vatican.va, em português de Portugal), e fontes brasileiras. As traduções litúrgicas oficiais (Libreria Editrice Vaticana, CNBB) podem ser protegidas e não foram copiadas; antes do lançamento, confirmar fonte e redação de cada texto.
+- **Trechos bíblicos** (Magnificat, Lc 1,46-55; Bênção de Arão, Nm 6,24-26): texto da **Bíblia Livre (BLIVRE)**, CC BY 4.0, sem alteração — omitidas só as notas de rodapé da edição e a introdução narrativa de Lc 1,46; atribuição "Bíblia Livre (BLIVRE)" exibida na origem da oração.
+- Autorias atribuídas são exibidas como tal: Oração de São Francisco (anônima, início do séc. XX), Lembrai-vos (atribuída a São Bernardo).
+- Não incluída de propósito: **Oração da Serenidade** (autoria do séc. XX, situação de direitos incerta) e o **Te Deum**/hinos litúrgicos longos (tradução litúrgica protegida).
 
 Cânon: a BLIVRE (protestante) não inclui os livros deuterocanônicos. Ver D-021 se o público for católico.
 

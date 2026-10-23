@@ -16,8 +16,11 @@ import com.palavradodia.feature.prayer.domain.PrayerCollection
 /*
  * Orações de EXEMPLO do protótipo.
  * - "Para cada momento": texto autoral escrito para o protótipo (D-006 define o conteúdo real).
- * - "Tradicionais": versões populares em português de orações da tradição cristã. Antes do lançamento,
- *   confirmar redação e que não reproduzem tradução litúrgica protegida (D-022, docs/bible-content-licensing.md).
+ * - "Tradicionais": versões populares no Brasil de orações da tradição cristã, conferidas em 2026-10-22 com o
+ *   Compêndio do Catecismo (vatican.va, "Orações comuns") e fontes brasileiras. Antes do lançamento, confirmar
+ *   redação e que não reproduzem tradução litúrgica protegida (D-022, docs/bible-content-licensing.md).
+ *   Trechos bíblicos (Magnificat, Bênção de Arão): Bíblia Livre (BLIVRE), CC BY 4.0, sem alteração do texto
+ *   (só omitidas as notas de rodapé da edição e a introdução narrativa de Lc 1,46).
  */
 
 private fun everyday(id: String, category: PrayerCategory, title: String, body: String) =
@@ -189,7 +192,12 @@ internal val samplePrayers: List<Prayer> = listOf(
             "guarde meu coração e minha mente, hoje e sempre. Amém.",
     ),
 
-    // ---------- Tradicionais ----------
+    // ---------- Tradicionais (ordem de exibição) ----------
+    traditional(
+        "t-sign-of-cross", "Sinal da Cruz", "Tradição cristã",
+        "Pelo sinal da Santa Cruz, livrai-nos, Deus, Nosso Senhor, dos nossos inimigos. " +
+            "Em nome do Pai, e do Filho, e do Espírito Santo. Amém.",
+    ),
     traditional(
         "t-our-father", "Pai Nosso", "Mt 6,9-13 · tradição cristã",
         "Pai nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa " +
@@ -215,6 +223,49 @@ internal val samplePrayers: List<Prayer> = listOf(
             "da carne, na vida eterna. Amém.",
     ),
     traditional(
+        "t-come-holy-spirit", "Vinde, Espírito Santo", "Tradição católica",
+        "Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor.\n" +
+            "V. Enviai o vosso Espírito e tudo será criado.\n" +
+            "R. E renovareis a face da terra.\n" +
+            "Oremos: Ó Deus, que instruístes os corações dos vossos fiéis com a luz do Espírito Santo, " +
+            "concedei-nos que, no mesmo Espírito, saibamos o que é reto e gozemos sempre de suas consolações. " +
+            "Por Cristo, Senhor nosso. Amém.",
+    ),
+    traditional(
+        "t-guardian-angel", "Santo Anjo", "Tradição católica",
+        "Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, " +
+            "me governa e me ilumina. Amém.",
+    ),
+    traditional(
+        "t-angelus", "O Anjo do Senhor (Angelus)", "Tradição católica · rezado às 6h, 12h e 18h",
+        "V. O Anjo do Senhor anunciou a Maria.\n" +
+            "R. E ela concebeu do Espírito Santo.\n" +
+            "(Ave-Maria)\n" +
+            "V. Eis aqui a serva do Senhor.\n" +
+            "R. Faça-se em mim segundo a vossa palavra.\n" +
+            "(Ave-Maria)\n" +
+            "V. E o Verbo se fez carne.\n" +
+            "R. E habitou entre nós.\n" +
+            "(Ave-Maria)\n" +
+            "V. Rogai por nós, santa Mãe de Deus.\n" +
+            "R. Para que sejamos dignos das promessas de Cristo.\n" +
+            "Oremos: Infundi, Senhor, a vossa graça em nossas almas, para que nós, que pela anunciação do Anjo " +
+            "conhecemos a encarnação de Cristo, vosso Filho, por sua paixão e morte na cruz sejamos conduzidos " +
+            "à glória da ressurreição. Por Cristo, Senhor nosso. Amém.",
+    ),
+    traditional(
+        "t-queen-of-heaven", "Rainha do Céu", "Tradição católica · no tempo pascal, no lugar do Angelus",
+        "Rainha do céu, alegrai-vos, aleluia!\n" +
+            "Porque aquele que merecestes trazer em vosso seio, aleluia!\n" +
+            "Ressuscitou como disse, aleluia!\n" +
+            "Rogai a Deus por nós, aleluia!\n" +
+            "V. Exultai e alegrai-vos, ó Virgem Maria, aleluia!\n" +
+            "R. Porque o Senhor ressuscitou verdadeiramente, aleluia!\n" +
+            "Oremos: Ó Deus, que vos dignastes alegrar o mundo com a ressurreição do vosso Filho, " +
+            "Nosso Senhor Jesus Cristo, concedei-nos que, pela intercessão da Virgem Maria, sua Mãe, " +
+            "alcancemos as alegrias da vida eterna. Por Cristo, Senhor nosso. Amém.",
+    ),
+    traditional(
         "t-hail-holy-queen", "Salve-Rainha", "Tradição católica",
         "Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve! A vós bradamos, os degredados " +
             "filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas. Eia, pois, advogada nossa, " +
@@ -223,9 +274,43 @@ internal val samplePrayers: List<Prayer> = listOf(
             "que sejamos dignos das promessas de Cristo. Amém.",
     ),
     traditional(
-        "t-guardian-angel", "Santo Anjo", "Tradição católica",
-        "Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, " +
-            "me governa e me ilumina. Amém.",
+        "t-sub-tuum", "À vossa proteção", "Tradição católica · uma das mais antigas orações marianas (séc. III–IV)",
+        "À vossa proteção recorremos, santa Mãe de Deus. Não desprezeis as nossas súplicas em nossas necessidades, " +
+            "mas livrai-nos sempre de todos os perigos, ó Virgem gloriosa e bendita. Amém.",
+    ),
+    traditional(
+        "t-memorare", "Lembrai-vos", "Atribuída a São Bernardo · tradição católica",
+        "Lembrai-vos, ó piíssima Virgem Maria, que nunca se ouviu dizer que algum daqueles que têm recorrido " +
+            "à vossa proteção, implorado a vossa assistência e reclamado o vosso socorro fosse por vós desamparado. " +
+            "Animado eu, pois, com igual confiança, a vós, ó Virgem entre todas singular, como a Mãe recorro, " +
+            "de vós me valho e, gemendo sob o peso dos meus pecados, me prostro a vossos pés. " +
+            "Não desprezeis as minhas súplicas, ó Mãe do Verbo de Deus humanado, mas dignai-vos de as ouvir " +
+            "propícia e de me alcançar o que vos rogo. Amém.",
+    ),
+    traditional(
+        "t-magnificat", "Magnificat", "Cântico de Maria · Lc 1,46-55 · Bíblia Livre (BLIVRE)",
+        "A minha alma engrandece ao Senhor, e o meu espírito se alegra em Deus meu Salvador. " +
+            "Porque ele observou a humilde condição da sua serva; pois eis que desde agora todas as gerações me chamarão bendita. " +
+            "Pois o Poderoso me fez grandes coisas; e santo é o seu nome. " +
+            "E a sua misericórdia é de geração em geração sobre os que o temem. " +
+            "Com o seu braço manifestou poder; dispersou os soberbos no pensamento dos seus corações. " +
+            "Derrubou os poderosos dos tronos, e elevou os humildes. " +
+            "Encheu de bens aos famintos, e despediu vazios os ricos. " +
+            "Auxiliou ao seu servo Israel, lembrando-se da sua misericórdia, " +
+            "como falou aos nossos ancestrais, a Abraão, e à sua descendência para sempre.",
+    ),
+    traditional(
+        "t-anima-christi", "Alma de Cristo", "Tradição católica · séc. XIV",
+        "Alma de Cristo, santificai-me. Corpo de Cristo, salvai-me. Sangue de Cristo, inebriai-me. " +
+            "Água do lado de Cristo, lavai-me. Paixão de Cristo, confortai-me. Ó bom Jesus, ouvi-me. " +
+            "Dentro de vossas chagas, escondei-me. Não permitais que eu me separe de vós. " +
+            "Do espírito maligno, defendei-me. Na hora da minha morte, chamai-me e mandai-me ir para vós, " +
+            "para que com os vossos santos vos louve por todos os séculos dos séculos. Amém.",
+    ),
+    traditional(
+        "t-act-of-contrition", "Ato de contrição", "Tradição católica",
+        "Meu Deus, eu me arrependo de todo o coração de vos ter ofendido, porque sois tão bom e amável. " +
+            "Prometo, com a vossa graça, esforçar-me para ser bom. Meu Jesus, misericórdia!",
     ),
     traditional(
         "t-saint-francis", "Oração de São Francisco", "Atribuída a São Francisco de Assis",
@@ -241,5 +326,15 @@ internal val samplePrayers: List<Prayer> = listOf(
         "São Miguel Arcanjo, defendei-nos no combate; sede o nosso refúgio contra a maldade e as ciladas do demônio. " +
             "Ordene-lhe Deus, instantemente o pedimos; e vós, príncipe da milícia celeste, pela virtude divina, " +
             "precipitai no inferno a Satanás e aos outros espíritos malignos que andam pelo mundo para perder as almas. Amém.",
+    ),
+    traditional(
+        "t-aaronic-blessing", "Bênção de Arão", "Nm 6,24-26 · Bíblia Livre (BLIVRE)",
+        "O SENHOR te abençoe, e te guarde: " +
+            "Faça resplandecer o SENHOR seu rosto sobre ti, e tenha de ti misericórdia: " +
+            "O SENHOR levante a ti seu rosto, e ponha em ti paz.",
+    ),
+    traditional(
+        "t-eternal-rest", "Pelos que já partiram", "Tradição católica · “Descanso eterno”",
+        "Dai-lhes, Senhor, o descanso eterno, e brilhe para eles a vossa luz. Descansem em paz. Amém.",
     ),
 )

@@ -102,6 +102,31 @@ class PrayersViewModelTest {
     }
 
     @Test
+    fun traditionalCollectionHasTheClassicPrayersWithTheirOrigin() = runTest {
+        val traditional = repository.getPrayers(PrayerCollection.TRADITIONAL)
+        val titles = traditional.map { it.title }
+
+        listOf(
+            "Sinal da Cruz", "Vinde, Espírito Santo", "O Anjo do Senhor (Angelus)", "Rainha do Céu",
+            "À vossa proteção", "Lembrai-vos", "Magnificat", "Alma de Cristo", "Ato de contrição",
+            "Bênção de Arão", "Pelos que já partiram",
+        ).forEach { assertTrue(it in titles, "falta a oração tradicional \"$it\"") }
+
+        traditional.forEach { prayer ->
+            assertTrue(!prayer.source.isNullOrBlank(), "\"${prayer.title}\" precisa indicar a origem (D-022)")
+        }
+    }
+
+    @Test
+    fun biblicalTraditionalPrayersCreditTheBibleTranslation() = runTest {
+        val biblical = repository.getPrayers(PrayerCollection.TRADITIONAL)
+            .filter { it.title == "Magnificat" || it.title == "Bênção de Arão" }
+
+        assertEquals(2, biblical.size)
+        biblical.forEach { assertTrue("BLIVRE" in it.source.orEmpty(), "\"${it.title}\" deve atribuir a Bíblia Livre") }
+    }
+
+    @Test
     fun readingTimeRoundsUpAndIsAtLeastOneMinute() = runTest {
         val prayer = repository.prayer("p-meal-1")
 

@@ -116,8 +116,9 @@ Jobs: `@Scheduled` no próprio processo (ex.: reconciliação diária de assinat
 - MVVM: `ViewModel` (androidx lifecycle multiplatform) expõe `StateFlow<UiState>`; telas stateless + composable de rota.
 - Navegação: Navigation Compose multiplatform (JetBrains). Confirmar versão no bootstrap.
 - Rede: Ktor Client + kotlinx.serialization; engine OkHttp no Android, Darwin no iOS.
-- Dados locais: Room KMP (D-013) para cache de conteúdo/favoritos offline; DataStore para preferências.
-- DI: Koin (D-013).
+- Dados locais (D-013): **Room 3** (`androidx.room3`, KMP, só KSP) com SQLite empacotado — favoritos, playlists e preferências do aparelho (onboarding, lembrete). Banco em `core/database/AppDatabase.kt`; entidades e DAOs no pacote `data/local` de cada feature; schema exportado em `mobile/shared/schemas/` (versionado: mudou entidade → nova versão + migração). Repositórios expõem `StateFlow` vindo do banco e gravam em fila (`SerialWriter`), para a UI chamar métodos síncronos sem perder a ordem das escritas. Testes no host usam DAOs falsos (o SQLite empacotado só roda no aparelho).
+- DI: manual (`AppContainer`), sem biblioteca, enquanto o grafo couber numa classe (D-013).
+- Lembrete diário (D-009): `UserPreferencesStore` agenda/cancela conforme a preferência gravada e reagenda a cada abertura; Android usa WorkManager (trabalho periódico de 24 h com atraso inicial até o horário escolhido) e mostra uma notificação de texto genérico.
 
 ### Interfaces de plataforma (`core/platform`)
 
@@ -126,11 +127,12 @@ Jobs: `@Scheduled` no próprio processo (ex.: reconciliação diária de assinat
 | `GoogleSignInClient` | Credential Manager + Sign in with Google | Google Sign-In iOS / Sign in with Apple | SDK nativo |
 | `BillingClientFacade` | Play Billing Library | StoreKit 2 | Loja nativa |
 | `AdsController` + slot composable | Google Mobile Ads (AdMob) + UMP | Google Mobile Ads iOS | SDK nativo |
-| `ShareLauncher` | `Intent.ACTION_SEND` (Sharesheet) | `UIActivityViewController` | API nativa |
+| `ShareLauncher` | `Intent.ACTION_SEND` (Sharesheet); imagem via `FileProvider` | `UIActivityViewController` | API nativa |
 | `DailyReminderScheduler` | WorkManager + notificação | `UNUserNotificationCenter` | API nativa |
+| `NotificationPermission` | `POST_NOTIFICATIONS` (Android 13+) | `UNUserNotificationCenter.requestAuthorization` | Permissão nativa (pedido precisa da Activity) |
 | `SecureTokenStorage` | Android Keystore | Keychain | Segurança |
 
-Não há interface para HTTP, serialização, datas ou banco local: já são multiplataforma.
+Não há interface para HTTP, serialização, datas ou o Room: já são multiplataforma. (Os repositórios locais implementam as interfaces de repositório que já existiam; a versão em memória fica para testes.)
 
 ### Proteção contra vazamento de API Android
 
@@ -149,6 +151,8 @@ Versões exatas são fixadas no bootstrap (catálogo/BOM). Referências verifica
 | Estrutura KMP | `shared` + `androidApp` (padrão JetBrains 2026) | blog.jetbrains.com/kotlin 2026-05 |
 | Google Play Billing Library | 9.x (9.1.0 em 2026-06) | developer.android.com |
 | Sign in with Google | Credential Manager (`androidx.credentials`) | developer.android.com |
+| Room (mobile) | 3.0.x (`androidx.room3`, KMP, KSP; 3.0.3 em 2026-10) + `sqlite-bundled` 2.7.x | developer.android.com/kotlin/multiplatform/room |
+| WorkManager (mobile) | 2.12.x | Google Maven |
 | PostgreSQL | 18 (tem `uuidv7()` nativo) | — confirmar suporte do provedor (D-008) |
 
 ## Extensibilidade planejada (sem implementar)

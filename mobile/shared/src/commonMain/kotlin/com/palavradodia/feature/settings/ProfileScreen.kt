@@ -1,7 +1,6 @@
 package com.palavradodia.feature.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -43,6 +41,12 @@ import com.palavradodia.core.designsystem.PalavraTopBar
 import com.palavradodia.core.designsystem.SectionCard
 import com.palavradodia.core.designsystem.SectionLabel
 import com.palavradodia.core.designsystem.formatTime
+import com.palavradodia.core.designsystem.ReminderTimeSelector
+import com.palavradodia.core.platform.NotificationPermission
+import com.palavradodia.core.reminder.ReminderSettings
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.palavradodia.resources.profile_reminder_open_settings
+import com.palavradodia.resources.profile_reminder_permission_off
 import com.palavradodia.core.entitlement.Entitlements
 import com.palavradodia.core.entitlement.Feature
 import com.palavradodia.core.platform.SignInResult
@@ -80,13 +84,18 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val ReminderTimes = listOf(LocalTime(6, 0), LocalTime(7, 0), LocalTime(12, 0), LocalTime(20, 0))
-
 @Composable
-fun ProfileRoute(container: AppContainer, onOpenPlans: () -> Unit) {
+fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPermission, onOpenPlans: () -> Unit) {
     val session by container.sessionStore.session.collectAsStateWithLifecycle()
     val entitlements by container.entitlementStore.entitlements.collectAsStateWithLifecycle()
-    val reminder by container.reminderSettingsStore.settings.collectAsStateWithLifecycle()
+    val reminder = container.preferencesStore.preferences.collectAsStateWithLifecycle().value?.reminder ?: ReminderSettings()
+    // Relido ao voltar das configurações do sistema.
+    var notificationsAllowed by remember { mutableStateOf(notificationPermission.isGranted()) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(notificationPermission) {
+        notificationsAllowed = notificationPermission.isGranted()
+        onPauseOrDispose { }
+    }
     val scope = rememberCoroutineScope()
     var signingIn by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<StringResource?>(null) }
@@ -119,29 +128,26 @@ fun ProfileRoute(container: AppContainer, onOpenPlans: () -> Unit) {
                 onSimulateExpiration = { container.entitlementStore.update(Entitlements.Free) },
             )
 
-            SectionCard {
-                SectionLabel(stringResource(Res.string.profile_section_reminder))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.profile_reminder_switch), Modifier.weight(1f))
-                    Switch(checked = reminder.enabled, onCheckedChange = container.reminderSettingsStore::setEnabled)
-                }
-                if (reminder.enabled) {
-                    Text(
-                        stringResource(Res.string.profile_reminder_time, formatTime(reminder.time)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ReminderTimes.forEach { time ->
-                            FilterChip(
-                                selected = reminder.time == time,
-                                onClick = { container.reminderSettingsStore.setTime(time) },
-                                label = { Text(formatTime(time)) },
-                            )
+            ReminderSection(
+                reminder = reminder,
+                // Ligado mas sem permissão (desligada no sistema), ou a pessoa acabou de negar.
+                showPermissionWarning = !notificationsAllowed && (reminder.enabled || permissionDenied),
+                onEnabledChange = { enabled ->
+                    if (!enabled) {
+                        container.preferencesStore.setReminderEnabled(false)
+                    } else {
+                        scope.launch {
+                            // Sem permissão o lembrete não apareceria: só liga se o sistema permitir.
+                            val granted = notificationPermission.request()
+                            notificationsAllowed = granted
+                            permissionDenied = !granted
+                            if (granted) container.preferencesStore.setReminderEnabled(true)
                         }
                     }
-                }
-            }
+                },
+                onTimeChange = container.preferencesStore::setReminderTime,
+                onOpenSystemSettings = notificationPermission::openSystemSettings,
+            )
 
             SectionCard {
                 SectionLabel(stringResource(Res.string.profile_section_about))
@@ -258,4 +264,39 @@ private fun LinkItem(label: StringResource, icon: ImageVector, onClick: () -> Un
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     )
+}
+
+@Composable
+private fun ReminderSection(
+    reminder: ReminderSettings,
+    showPermissionWarning: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    onTimeChange: (LocalTime) -> Unit,
+    onOpenSystemSettings: () -> Unit,
+) {
+    SectionCard {
+        SectionLabel(stringResource(Res.string.profile_section_reminder))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.profile_reminder_switch), Modifier.weight(1f))
+            Switch(checked = reminder.enabled, onCheckedChange = onEnabledChange)
+        }
+        if (reminder.enabled) {
+            Text(
+                stringResource(Res.string.profile_reminder_time, formatTime(reminder.time)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ReminderTimeSelector(selected = reminder.time, onSelect = onTimeChange)
+        }
+        if (showPermissionWarning) {
+            Text(
+                stringResource(Res.string.profile_reminder_permission_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+            OutlinedButton(onClick = onOpenSystemSettings) {
+                Text(stringResource(Res.string.profile_reminder_open_settings))
+            }
+        }
+    }
 }

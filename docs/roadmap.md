@@ -6,7 +6,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 
 - [x] CLAUDE.md, `.claude/rules`, agentes, skills
 - [x] `docs/` e ADRs iniciais
-- [ ] Decisões bloqueantes: D-001 (nome/pacote), D-002 (tradução), D-013 (DI/banco local), D-016 (Git/CI)
+- [ ] Decisões bloqueantes: D-001 (nome/pacote), D-002 (tradução), D-016 (Git/CI). D-013 (DI/banco local) resolvida em 2026-10-22.
 
 ## Protótipo visual (feito em 2026-10-21)
 
@@ -23,7 +23,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 1. **Conteúdo de leitura (backend):** importação da tradução (D-002), Palavras do Dia, orações, API admin mínima (D-006).
 2. **App leitura:** home, Palavra do Dia, orações, cache offline. Sem login (D-003).
 3. **Compartilhamento** (`sharing.md`).
-4. **Lembrete diário local** (D-009).
+4. **Lembrete diário local** (D-009) — feito no app em 2026-10-22 (WorkManager + onboarding).
 5. **Login Google + sessão** (`authentication.md`).
 6. **Favoritos** sincronizados.
 7. **Perfil/configurações + exclusão de conta + consentimento** (`privacy.md`).

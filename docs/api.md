@@ -54,6 +54,9 @@ Rascunho para orientar o desenho; cada endpoint é especificado de fato ao ser i
 | `GET /api/v1/users/me/favorites` | usuário | Lista paginada |
 | `PUT /api/v1/users/me/favorites/{contentType}/{contentId}` | usuário | Adiciona (idempotente) |
 | `DELETE /api/v1/users/me/favorites/{contentType}/{contentId}` | usuário | Remove (idempotente) |
+| `GET/POST /api/v1/users/me/playlists` | usuário | Listar / criar playlists |
+| `PUT/DELETE /api/v1/users/me/playlists/{id}` | usuário | Renomear / excluir |
+| `PUT/DELETE /api/v1/users/me/playlists/{id}/prayers/{prayerId}` | usuário | Adicionar / remover oração (idempotente) |
 | `POST /api/v1/subscriptions/google-play/purchases` | usuário | Verifica e vincula compra (idempotente) |
 | `POST /api/v1/webhooks/google-play/rtdn` | token OIDC do Pub/Sub | Notificações da Play |
 | `GET /api/v1/webhooks/admob/rewarded` | assinatura do callback SSV do AdMob | Concede liberação de uso único de uma Palavra do Dia antiga (planejado) |

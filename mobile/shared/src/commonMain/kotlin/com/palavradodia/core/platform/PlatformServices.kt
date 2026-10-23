@@ -1,8 +1,34 @@
 package com.palavradodia.core.platform
 
+import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.datetime.LocalTime
+
 /** Abre o compartilhamento nativo (Android Sharesheet; futuramente UIActivityViewController). */
 interface ShareLauncher {
     fun shareText(text: String)
+
+    /** Compartilha a imagem com [text] como legenda (WhatsApp, Instagram etc. mostram os dois). */
+    suspend fun shareImage(image: ImageBitmap, text: String)
+}
+
+/**
+ * Agenda o lembrete diário local (D-009). Android: WorkManager. Agendar de novo substitui o anterior
+ * e recalcula o próximo disparo; nada é enviado a servidor.
+ */
+interface DailyReminderScheduler {
+    fun schedule(time: LocalTime)
+    fun cancel()
+}
+
+/** Permissão do sistema para mostrar notificações (Android 13+ pede ao usuário; antes, vem ligada). */
+interface NotificationPermission {
+    fun isGranted(): Boolean
+
+    /** Mostra o pedido do sistema. Se o usuário já negou de vez, devolve `false` sem perguntar. */
+    suspend fun request(): Boolean
+
+    /** Abre as configurações de notificação do app (quando o pedido não pode mais ser mostrado). */
+    fun openSystemSettings()
 }
 
 /** Fachada da loja de assinaturas (Google Play Billing hoje; StoreKit no futuro). */

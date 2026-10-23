@@ -57,6 +57,7 @@ import com.palavradodia.core.designsystem.ShareButton
 import com.palavradodia.core.designsystem.formatLongDate
 import com.palavradodia.core.entitlement.Feature
 import com.palavradodia.core.share.ShareCopy
+import com.palavradodia.feature.dailyword.domain.DailyWord
 import com.palavradodia.resources.Res
 import com.palavradodia.resources.action_share
 import com.palavradodia.resources.daily_word_label
@@ -85,6 +86,22 @@ fun HomeRoute(container: AppContainer, onOpenPlans: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val copy = ShareCopy(stringResource(Res.string.share_invite), stringResource(Res.string.share_download))
     var showCalendar by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf<DailyWord?>(null) }
+
+    sharing?.let { dailyWord ->
+        DailyWordShareSheet(
+            dailyWord = dailyWord,
+            onShareImage = { image ->
+                container.shareLauncher.shareImage(image, container.shareTextBuilder.forDailyWordImage(dailyWord, copy))
+                sharing = null
+            },
+            onShareText = {
+                container.shareLauncher.shareText(container.shareTextBuilder.forDailyWord(dailyWord, copy))
+                sharing = null
+            },
+            onDismiss = { sharing = null },
+        )
+    }
 
     if (showCalendar) {
         DailyWordCalendarSheet(
@@ -133,9 +150,7 @@ fun HomeRoute(container: AppContainer, onOpenPlans: () -> Unit) {
         onNext = viewModel::showNextDay,
         onToggleDailyWordFavorite = viewModel::toggleDailyWordFavorite,
         onTogglePrayerFavorite = viewModel::togglePrayerFavorite,
-        onShareDailyWord = {
-            state.dailyWord?.let { container.shareLauncher.shareText(container.shareTextBuilder.forDailyWord(it, copy)) }
-        },
+        onShareDailyWord = { sharing = state.dailyWord },
         onSharePrayer = {
             state.dailyWord?.let { container.shareLauncher.shareText(container.shareTextBuilder.forPrayer(it.prayer, copy)) }
         },

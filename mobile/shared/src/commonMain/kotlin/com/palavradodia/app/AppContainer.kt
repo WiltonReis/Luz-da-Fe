@@ -6,17 +6,22 @@ import com.palavradodia.core.ads.InterstitialAdPolicy
 import com.palavradodia.core.ads.PacedRewardedAds
 import com.palavradodia.core.entitlement.EntitlementStore
 import com.palavradodia.core.entitlement.PurchaseVerifier
+import com.palavradodia.core.database.AppDatabase
 import com.palavradodia.core.platform.BillingClientFacade
+import com.palavradodia.core.platform.DailyReminderScheduler
 import com.palavradodia.core.platform.GoogleSignInClient
 import com.palavradodia.core.platform.RewardedAds
 import com.palavradodia.core.platform.ShareLauncher
-import com.palavradodia.core.reminder.ReminderSettingsStore
+import com.palavradodia.core.preferences.UserPreferencesStore
+import com.palavradodia.core.preferences.local.LocalUserPreferencesStorage
 import com.palavradodia.core.session.SessionStore
 import com.palavradodia.core.share.ShareTextBuilder
 import com.palavradodia.feature.dailyword.data.DailyWordRepository
 import com.palavradodia.feature.dailyword.domain.DailyWordAccessPolicy
 import com.palavradodia.feature.favorites.data.FavoritesRepository
-import com.palavradodia.feature.favorites.data.InMemoryFavoritesRepository
+import com.palavradodia.feature.favorites.data.local.LocalFavoritesRepository
+import com.palavradodia.feature.playlists.data.local.LocalPlaylistRepository
+import com.palavradodia.feature.playlists.data.PlaylistRepository
 import com.palavradodia.feature.prayer.data.PrayerRepository
 import com.palavradodia.prototype.PrototypeBillingClient
 import com.palavradodia.prototype.PrototypeGoogleSignInClient
@@ -24,6 +29,9 @@ import com.palavradodia.prototype.PrototypeVideoAds
 import com.palavradodia.prototype.PrototypePurchaseVerifier
 import com.palavradodia.prototype.SampleDailyWordRepository
 import com.palavradodia.prototype.SamplePrayerRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -31,7 +39,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * Grafo de dependências manual (D-013 ainda não decidiu a biblioteca de DI).
+ * Grafo de dependências manual (D-013: sem biblioteca de DI enquanto o grafo couber nesta classe).
  * Recebe da plataforma apenas o que é nativo; o resto é comum.
  */
 class AppContainer(
@@ -39,13 +47,23 @@ class AppContainer(
     applicationId: String,
     /** Quando o app foi instalado (informado pela plataforma); usado para poupar anúncios no 1º dia. */
     installedAt: Instant,
+    database: AppDatabase,
+    reminderScheduler: DailyReminderScheduler,
 ) {
+    /** Vive enquanto o processo do app: gravações no banco e reagendamento do lembrete. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     val prayerRepository: PrayerRepository = SamplePrayerRepository(latencyMillis = 250)
     val dailyWordRepository: DailyWordRepository = SampleDailyWordRepository(latencyMillis = 300)
-    val favoritesRepository: FavoritesRepository = InMemoryFavoritesRepository()
+    val favoritesRepository: FavoritesRepository = LocalFavoritesRepository(database.favoriteDao(), appScope, Clock.System)
+    val playlistRepository: PlaylistRepository = LocalPlaylistRepository(database.playlistDao(), appScope, Clock.System)
     val entitlementStore = EntitlementStore()
     val sessionStore = SessionStore()
-    val reminderSettingsStore = ReminderSettingsStore()
+    val preferencesStore = UserPreferencesStore(
+        storage = LocalUserPreferencesStorage(database.userPreferencesDao()),
+        scheduler = reminderScheduler,
+        scope = appScope,
+    )
     val billingClient: BillingClientFacade = PrototypeBillingClient()
     val purchaseVerifier: PurchaseVerifier = PrototypePurchaseVerifier()
     val signInClient: GoogleSignInClient = PrototypeGoogleSignInClient()

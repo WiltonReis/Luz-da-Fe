@@ -3,9 +3,19 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room3)
 }
 
+// Targets iOS: ver comentário em kotlin { }. Desative com -Ppalavradodia.iosTargets=false.
+val iosTargets = providers.gradleProperty("palavradodia.iosTargets").getOrElse("true").toBoolean()
+
 kotlin {
+    // O Room gera um `actual object` do construtor do banco para cada target.
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     androidLibrary {
         namespace = "com.palavradodia.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -16,7 +26,7 @@ kotlin {
 
     // Targets iOS existem apenas para o compilador rejeitar APIs Android/JVM em commonMain (ADR-001).
     // Não há app iOS. Desative com -Ppalavradodia.iosTargets=false se o host não suportar Kotlin/Native.
-    if (providers.gradleProperty("palavradodia.iosTargets").getOrElse("true").toBoolean()) {
+    if (iosTargets) {
         iosArm64()
         iosSimulatorArm64()
     }
@@ -35,11 +45,31 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
             implementation(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.datetime)
+            implementation(libs.room3.runtime)
+            implementation(libs.sqlite.bundled)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.work.runtime)
+            implementation(libs.androidx.core)
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+    }
+}
+
+// Banco local (D-013): Room 3 gera o código por target com KSP.
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    add("kspAndroid", libs.room3.compiler)
+    if (iosTargets) {
+        add("kspIosArm64", libs.room3.compiler)
+        add("kspIosSimulatorArm64", libs.room3.compiler)
     }
 }
 
