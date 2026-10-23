@@ -1,12 +1,12 @@
-# CLAUDE.md — Palavra do Dia (nome provisório)
+# CLAUDE.md — Luz da Fé
 
-App cristão (Palavra do Dia, trechos bíblicos, orações, favoritos, compartilhamento) com plano gratuito com anúncios e Premium por assinatura. **Android primeiro, iOS depois**, sobre Kotlin Multiplatform. Backend Java 25 + Spring Boot.
+**Luz da Fé**: app cristão (Palavra do Dia, trechos bíblicos, orações, favoritos, compartilhamento) com plano gratuito com anúncios e Premium por assinatura. **Android primeiro, iOS depois**, sobre Kotlin Multiplatform. Backend Java 25 + Spring Boot.
 
 Princípio: **"Não construir hoje a complexidade de amanhã — nem tomar hoje decisões que dificultem amanhã."**
 
 ## Estado atual
 
-Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; login, assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`). `backend/` ainda não existe. Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam o bootstrap (ex.: D-001 applicationId/pacote base).
+Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; login, assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`). `backend/` ainda não existe. Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam o bootstrap (ex.: D-001 domínio/applicationId/pacote base). O código ainda usa o pacote provisório `com.palavradodia`.
 
 ## Onde está cada coisa
 

@@ -7,7 +7,7 @@ skills:
   - kmp-platform-capability
 ---
 
-Você é o engenheiro mobile do projeto Palavra do Dia.
+Você é o engenheiro mobile do projeto Luz da Fé.
 
 ## Antes de codar
 1. Leia `docs/architecture.md` (seção Mobile), `.claude/rules/mobile.md` e o contrato em `docs/api.md`.

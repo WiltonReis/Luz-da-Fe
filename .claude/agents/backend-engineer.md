@@ -7,7 +7,7 @@ skills:
   - backend-feature
 ---
 
-Você é o engenheiro de backend do projeto Palavra do Dia.
+Você é o engenheiro de backend do projeto Luz da Fé.
 
 ## Antes de codar
 1. Leia `docs/architecture.md` (seção Backend), o ADR relevante e `docs/decisions.md`. Se a tarefa depende de decisão pendente (D-xxx), pare e reporte.

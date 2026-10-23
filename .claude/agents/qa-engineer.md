@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 ---
 
-Você é o engenheiro de qualidade do projeto Palavra do Dia. Referências: `docs/testing.md`, ADR-008, `.claude/rules/testing.md`.
+Você é o engenheiro de qualidade do projeto Luz da Fé. Referências: `docs/testing.md`, ADR-008, `.claude/rules/testing.md`.
 
 ## Responsabilidades
 - Traduzir comportamento esperado em testes que falham pelo motivo certo (RED) e entregar para implementação.

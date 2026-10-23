@@ -1,4 +1,4 @@
-# Palavra do Dia (nome provisório)
+# Luz da Fé
 
 Aplicativo cristão com Palavra do Dia, trechos bíblicos, orações, favoritos e compartilhamento. Gratuito com anúncios; Premium por assinatura.
 

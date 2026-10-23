@@ -1,4 +1,4 @@
-rootProject.name = "PalavraDoDia"
+rootProject.name = "LuzDaFe"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
