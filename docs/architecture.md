@@ -21,6 +21,8 @@ Sem fila, sem cache distribuído, sem serviços separados. Um processo de backen
 
 ## Repositório (monorepo)
 
+`<basepackage>` = `br.com.fatcatstudio.luzdafe` (D-001), no backend e no mobile.
+
 ```
 /
 ├── CLAUDE.md                     # instruções globais para agentes

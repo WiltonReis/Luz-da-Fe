@@ -6,7 +6,7 @@ Princípio: **"Não construir hoje a complexidade de amanhã — nem tomar hoje 
 
 ## Estado atual
 
-Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; login, assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`). `backend/` ainda não existe. Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam o bootstrap (ex.: D-001 domínio/applicationId/pacote base). O código ainda usa o pacote provisório `com.palavradodia`.
+Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; login, assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`). `backend/` ainda não existe. Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam o bootstrap (ex.: D-002 tradução bíblica). Pacote base: `br.com.fatcatstudio.luzdafe` (D-001; `applicationId` igual — imutável após publicar).
 
 ## Onde está cada coisa
 

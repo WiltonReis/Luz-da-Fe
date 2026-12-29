@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    // Provisório até D-001 (applicationId é imutável após publicar na Play Store).
-    namespace = "com.palavradodia.android"
+    // D-001: pacote base derivado de fatcatstudio.com.br. O applicationId é imutável após publicar na Play Store.
+    namespace = "br.com.fatcatstudio.luzdafe.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.palavradodia.prototype"
+        applicationId = "br.com.fatcatstudio.luzdafe"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

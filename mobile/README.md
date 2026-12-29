@@ -3,7 +3,7 @@
 App Kotlin Multiplatform + Compose Multiplatform (`shared` + `androidApp`, ADR-001/002).
 
 > **Status: protótipo navegável com dados de exemplo.** Login, assinatura e anúncios são simulados
-> (pacote `com.palavradodia.prototype`). Nenhuma chamada a Google, Play ou backend.
+> (pacote `br.com.fatcatstudio.luzdafe.prototype`). Nenhuma chamada a Google, Play ou backend.
 
 ## Abrir no Android Studio
 
@@ -39,7 +39,6 @@ App Kotlin Multiplatform + Compose Multiplatform (`shared` + `androidApp`, ADR-0
 
 ## Provisório
 
-- `applicationId = com.palavradodia.prototype` e pacote `com.palavradodia` até D-001.
 - DI manual (`AppContainer`) — decisão D-013: sem biblioteca enquanto o grafo couber nessa classe.
 
 ## Testar o lembrete sem esperar o dia seguinte

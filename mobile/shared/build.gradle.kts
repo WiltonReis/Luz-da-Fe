@@ -7,8 +7,8 @@ plugins {
     alias(libs.plugins.room3)
 }
 
-// Targets iOS: ver comentário em kotlin { }. Desative com -Ppalavradodia.iosTargets=false.
-val iosTargets = providers.gradleProperty("palavradodia.iosTargets").getOrElse("true").toBoolean()
+// Targets iOS: ver comentário em kotlin { }. Desative com -Pluzdafe.iosTargets=false.
+val iosTargets = providers.gradleProperty("luzdafe.iosTargets").getOrElse("true").toBoolean()
 
 kotlin {
     // O Room gera um `actual object` do construtor do banco para cada target.
@@ -17,7 +17,7 @@ kotlin {
     }
 
     androidLibrary {
-        namespace = "com.palavradodia.shared"
+        namespace = "br.com.fatcatstudio.luzdafe.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
@@ -25,7 +25,7 @@ kotlin {
     }
 
     // Targets iOS existem apenas para o compilador rejeitar APIs Android/JVM em commonMain (ADR-001).
-    // Não há app iOS. Desative com -Ppalavradodia.iosTargets=false se o host não suportar Kotlin/Native.
+    // Não há app iOS. Desative com -Pluzdafe.iosTargets=false se o host não suportar Kotlin/Native.
     if (iosTargets) {
         iosArm64()
         iosSimulatorArm64()
@@ -74,6 +74,6 @@ dependencies {
 }
 
 compose.resources {
-    packageOfResClass = "com.palavradodia.resources"
+    packageOfResClass = "br.com.fatcatstudio.luzdafe.resources"
     generateResClass = always
 }

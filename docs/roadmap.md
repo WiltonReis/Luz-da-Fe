@@ -6,7 +6,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 
 - [x] CLAUDE.md, `.claude/rules`, agentes, skills
 - [x] `docs/` e ADRs iniciais
-- [ ] Decisões bloqueantes: D-001 (nome/pacote), D-002 (tradução), D-016 (Git/CI). D-013 (DI/banco local) resolvida em 2026-10-22.
+- [ ] Decisões bloqueantes: D-002 (tradução), D-016 (Git/CI). D-013 (DI/banco local) resolvida em 2026-10-22; D-001 (pacote `br.com.fatcatstudio.luzdafe`) em 2026-11-12.
 
 ## Protótipo visual (feito em 2026-10-21)
 
