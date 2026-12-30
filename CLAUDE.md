@@ -6,7 +6,7 @@ Princípio: **"Não construir hoje a complexidade de amanhã — nem tomar hoje 
 
 ## Estado atual
 
-Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; login, assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`). `backend/` ainda não existe. Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam o bootstrap (ex.: D-002 tradução bíblica). Pacote base: `br.com.fatcatstudio.luzdafe` (D-001; `applicationId` igual — imutável após publicar).
+Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exemplo; assinatura e anúncios simulados no pacote `prototype` — ver `mobile/README.md`) + **login com Google real** (`backend/` módulo `identity` e app; credenciais em `docs/google-login-setup.md`). Antes de criar qualquer coisa, verifique decisões pendentes em `docs/decisions.md` — algumas bloqueiam features (ex.: D-002 tradução bíblica). Pacote base: `br.com.fatcatstudio.luzdafe` (D-001; `applicationId` igual — imutável após publicar).
 
 ## Onde está cada coisa
 
@@ -18,7 +18,7 @@ Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exempl
 | `docs/adr/` | Architecture Decision Records — leia antes de mudar arquitetura |
 | `docs/decisions.md` | Decisões pendentes (DECISION NEEDED) |
 | `.claude/rules/` | Regras por contexto (backend, mobile, testes, segurança, docs) |
-| `.claude/agents/` | Subagentes: backend-engineer, mobile-engineer, qa-engineer, code-reviewer |
+| `.claude/agents/` | Subagentes: backend-engineer, mobile-engineer, qa-engineer, code-reviewer, user-tester |
 | `.claude/skills/` | Procedimentos: new-adr, conventional-commit, backend-feature, kmp-platform-capability |
 
 ## Stack (detalhes e versões em `docs/architecture.md`)
@@ -44,15 +44,17 @@ Fase 0 (fundação) + **protótipo visual do app em `mobile/`** (dados de exempl
 7. **Pergunte** quando uma ambiguidade mudar arquitetura, custo, privacidade ou modelo de negócio. Decisões pequenas: siga o padrão existente.
 8. **Dependência nova** só após o checklist de `.claude/rules/general.md`.
 9. Mudou arquitetura → ADR. Mudou dado pessoal armazenado → `docs/privacy.md`. Mudou contrato de API → `docs/api.md` + OpenAPI.
+10. **A sessão principal delega; quem já é subagente executa o próprio papel.** Ordem para mudança de comportamento: `qa-engineer` (teste falhando) → `backend-engineer` ou `mobile-engineer` (implementação) → `code-reviewer` → `user-tester` (uso real; informe a ele os endpoints e telas que mudaram). Correção de código volta para `backend-engineer`/`mobile-engineer`; mudança de teste volta para o `qa-engineer`; bug achado pelo `user-tester` começa pelo `qa-engineer`, com um teste que o reproduz. Depois de qualquer correção, passe de novo por `code-reviewer` e `user-tester`: **a tarefa só termina com o `user-tester` aprovando**. Toda alteração em `backend/**` passa pelo `backend-engineer`.
+11. **Só o `qa-engineer` cria ou altera testes, fakes e fixtures.** Se ele pedir permissão para alterar um teste existente, repasse o pedido completo ao humano, espere a resposta e chame-o de novo dizendo o que foi aprovado.
 
 ## Fluxo padrão de tarefa
 
-1. Entender a tarefa → 2. ler docs/ADRs relevantes → 3. localizar código relacionado → 4. propor abordagem (features maiores: plano antes de codar) → 5. teste falhando → 6. implementação mínima → 7. testes verdes → 8. refatorar → 9. lint/format → 10. revisar segurança e arquitetura (subagente `code-reviewer`) → 11. atualizar docs → 12. preparar commit (skill `conventional-commit`, só quando o usuário pedir).
+1. Entender a tarefa → 2. ler docs/ADRs relevantes → 3. localizar código relacionado → 4. propor abordagem (features maiores: plano antes de codar) → 5. teste falhando (`qa-engineer`) → 6. implementação mínima → 7. testes verdes → 8. refatorar → 9. lint/format → 10. revisar segurança e arquitetura (subagente `code-reviewer`) → 11. atualizar docs → 12. preparar commit (skill `conventional-commit`, só quando o usuário pedir).
 
-## Comandos (válidos após o bootstrap)
+## Comandos
 
 ```bash
-# Backend (em backend/)
+# Backend (em backend/) — confirmados em 2026-12-29. Mesmo JAVA_HOME do mobile
 ./gradlew test                 # unitários
 ./gradlew integrationTest      # Testcontainers (requer Docker rodando)
 ./gradlew check                # tudo + verificações
@@ -62,6 +64,7 @@ docker compose up -d           # PostgreSQL local
 # Mobile (em mobile/) — confirmados em 2026-10-21. Fora do Android Studio: JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :shared:testAndroidHostTest           # testes do código comum na JVM
 ./gradlew :shared:compileKotlinIosSimulatorArm64 # guarda de multiplataforma (macOS)
+./gradlew :shared:connectedAndroidDeviceTest    # Android Keystore (requer emulador)
 ./gradlew :androidApp:assembleDebug
 ./gradlew :androidApp:lint
 ```

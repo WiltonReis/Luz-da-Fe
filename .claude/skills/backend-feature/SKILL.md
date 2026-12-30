@@ -7,6 +7,8 @@ paths:
 
 # Fatia de feature no backend
 
+**Quem faz o quê:** os testes, fakes e fixtures descritos abaixo são escritos pelo `qa-engineer`, antes da implementação. O `backend-engineer` executa, vê falhar e implementa; não cria nem altera teste.
+
 ## 0. Enquadrar
 - Qual módulo (`identity`, `bible`, `dailyword`, `prayer`, `favorite`, `subscription`)? Se nenhum serve, pergunte antes de criar módulo novo.
 - O comportamento está definido? Liste critérios de aceite. Regra de negócio ausente/ambígua → pergunte; não invente.
