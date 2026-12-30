@@ -1,6 +1,6 @@
 # ADR-003 — Backend Java 25 + Spring Boot 4 + Gradle
 
-- **Status:** Aceito (Java 25 + Spring Boot) · **Proposto** (Gradle como build tool — D-020)
+- **Status:** Aceito (Gradle confirmado em 2026-12-29 — D-020)
 - **Data:** 2026-10-21
 - **Relacionados:** ADR-005, ADR-009
 

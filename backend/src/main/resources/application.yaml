@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: luz-da-fe-backend
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    # Exceções resolvidas podem citar valores recebidos (ex.: tokens): nunca vão para o log.
+    log-resolved-exception: false
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    signing-key: ${JWT_SIGNING_KEY}
+    issuer: ${JWT_ISSUER}
+    audience: luzdafe-api
+    access-token-ttl: 15m
+  auth:
+    refresh-token-ttl: 60d
+    nonce-ttl: 10m
+    google:
+      client-id: ${GOOGLE_WEB_CLIENT_ID}
+      jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs

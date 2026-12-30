@@ -1,0 +1,9 @@
+# Só plugins: as bibliotecas usam as versões do BOM do Spring Boot (ADR-003).
+# Verificadas no Maven Central em 2026-12-29.
+[versions]
+springBoot = "4.1.4"
+dependencyManagement = "1.1.7"
+
+[plugins]
+springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
+dependencyManagement = { id = "io.spring.dependency-management", version.ref = "dependencyManagement" }

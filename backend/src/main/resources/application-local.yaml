@@ -1,0 +1,9 @@
+# Uso: ./gradlew bootRun --args='--spring.profiles.active=local'
+spring:
+  config:
+    # Copie .env.example para .env e preencha.
+    import: optional:file:.env[.properties]
+
+server:
+  # Só esta máquina. O emulador Android chega aqui por 10.0.2.2.
+  address: 127.0.0.1

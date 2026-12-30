@@ -14,15 +14,15 @@ Mobile: build types `debug` (aponta para backend local/staging) e `release` (pro
 
 ## Variáveis de ambiente previstas (backend)
 
-Lista inicial — a fonte da verdade será `backend/.env.example`, criado no bootstrap.
+A fonte da verdade é `backend/.env.example`; as demais entram com cada integração.
 
 | Variável | Uso | Sensível |
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | perfil | não |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL | **sim** (senha) |
 | `GOOGLE_WEB_CLIENT_ID` | `aud` esperado no ID token | não (mas por ambiente) |
-| `JWT_SIGNING_KEY` (PEM) / `JWT_KEY_ID` | assinatura dos access tokens | **sim** |
-| `NONCE_HMAC_SECRET` | nonce de login | **sim** |
+| `JWT_SIGNING_KEY` | chave privada RSA PKCS#8 dos access tokens (`file:` ou `base64:`) | **sim** |
+| `JWT_ISSUER` | `iss` dos access tokens (URL pública da API) | não |
 | `GOOGLE_PLAY_PACKAGE_NAME` | verificação de compra | não |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (ou caminho de arquivo montado) | Play Developer API | **sim** |
 | `PUBSUB_PUSH_AUDIENCE`, `PUBSUB_PUSH_SERVICE_ACCOUNT` | autenticação do webhook RTDN | não |
@@ -33,7 +33,7 @@ Lista inicial — a fonte da verdade será `backend/.env.example`, criado no boo
 - Spring Security: **negar por padrão**; liberar explicitamente apenas endpoints públicos listados em `api.md`.
 - Stateless (sem sessão HTTP, sem cookies) → CSRF desabilitado conscientemente apenas para a API com bearer token.
 - CORS desligado (sem cliente web).
-- Validação: Bean Validation em todo DTO de entrada; tamanho máximo de corpo de requisição.
+- Validação: Bean Validation em todo DTO de entrada; corpo de no máximo 16 KB e com tamanho declarado (`RequestBodyLimitFilter`).
 - Rate limiting (D-014): proxy reverso por IP + limite mais estrito em `/api/v1/auth/**`.
 - Admin: `/api/v1/admin/**` exige `ADMIN`; ações administrativas logadas com o UUID do admin.
 - Webhook RTDN: validar token OIDC do Pub/Sub; rejeitar sem token.

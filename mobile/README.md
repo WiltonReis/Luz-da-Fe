@@ -2,8 +2,8 @@
 
 App Kotlin Multiplatform + Compose Multiplatform (`shared` + `androidApp`, ADR-001/002).
 
-> **Status: protótipo navegável com dados de exemplo.** Login, assinatura e anúncios são simulados
-> (pacote `com.palavradodia.prototype`). Nenhuma chamada a Google, Play ou backend.
+> **Status: protótipo navegável com dados de exemplo.** Assinatura e anúncios são simulados
+> (pacote `br.com.fatcatstudio.luzdafe.prototype`). O login com Google é real.
 
 ## Abrir no Android Studio
 
@@ -31,7 +31,8 @@ App Kotlin Multiplatform + Compose Multiplatform (`shared` + `androidApp`, ADR-0
 | Palavra do Dia e orações | dados de exemplo, em memória |
 | Favoritos, playlists, preferências (onboarding, lembrete) | **gravados no aparelho** (Room 3) |
 | Primeira abertura (onboarding com escolha do lembrete) | real |
-| Login Google, assinatura, verificação no backend | simulados (`PrototypeServices.kt`) |
+| Login com Google, sessão e exclusão de conta | real (Credential Manager + backend); exige configurar `docs/google-login-setup.md` |
+| Assinatura e verificação da compra | simuladas (`PrototypeServices.kt`) |
 | Anúncios | banner = placeholder visual; vídeo intersticial = simulação em tela cheia ao sair de uma oração, a cada 5 (mín. 3 min, nunca nas primeiras 24 h após instalar); vídeo premiado = simulação para abrir dias com mais de 7 dias (uma visita por anúncio); tudo só no plano gratuito |
 | Lembrete diário | real: notificação local no horário escolhido (WorkManager); pede a permissão de notificação no Android 13+ |
 | Narração das orações | player simulado em cada oração; Premium direto, gratuito com anúncio premiado simulado |
@@ -39,7 +40,6 @@ App Kotlin Multiplatform + Compose Multiplatform (`shared` + `androidApp`, ADR-0
 
 ## Provisório
 
-- `applicationId = com.palavradodia.prototype` e pacote `com.palavradodia` até D-001.
 - DI manual (`AppContainer`) — decisão D-013: sem biblioteca enquanto o grafo couber nessa classe.
 
 ## Testar o lembrete sem esperar o dia seguinte

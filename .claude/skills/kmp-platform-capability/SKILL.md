@@ -17,7 +17,8 @@ paths:
 - Desenhe pela **necessidade do app**, não espelhando o SDK: tipos próprios (sealed classes para resultado/erro), `suspend`/`Flow` em vez de callbacks, nenhum tipo do SDK na assinatura.
 - Pense no iOS ao desenhar (StoreKit, Keychain, UIActivityViewController), mas **não** implemente iOS.
 
-## 3. Fake + testes em `commonTest`
+## 3. Fake + testes em `commonTest` (feito pelo `qa-engineer`)
+O `mobile-engineer` não escreve esta etapa: pede o `qa-engineer` e implementa depois que o teste falhar.
 - Crie `Fake<Nome>` configurável (sucesso, erro, cancelamento).
 - Teste o ViewModel/repositório que usa a interface com o fake (TDD: veja falhar primeiro).
 

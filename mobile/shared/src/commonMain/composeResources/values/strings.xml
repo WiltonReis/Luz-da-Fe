@@ -200,6 +200,13 @@
     <string name="profile_guest">Você está usando o app sem conta.</string>
     <string name="profile_sign_in_google">Entrar com Google</string>
     <string name="profile_signed_in_as">Conectado como %1$s</string>
+    <string name="account_without_name">Conta Google</string>
+    <string name="sign_in_problem_offline">Não foi possível conectar. Verifique sua internet e tente de novo.</string>
+    <string name="sign_in_problem_blocked">Esta conta está bloqueada.</string>
+    <string name="sign_in_problem_not_configured">O login ainda não foi configurado nesta versão do app.</string>
+    <string name="sign_in_problem_failed">Não foi possível entrar com o Google. Tente de novo.</string>
+    <string name="delete_account_failed">Não foi possível excluir a conta. Tente de novo.</string>
+    <string name="delete_account_session_expired">Sua sessão terminou. Entre de novo para excluir a conta.</string>
     <string name="profile_sign_out">Sair</string>
     <string name="profile_section_plan">Plano</string>
     <string name="profile_plan_free">Gratuito (com anúncios)</string>

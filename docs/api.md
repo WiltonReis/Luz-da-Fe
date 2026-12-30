@@ -35,7 +35,23 @@ Contrato oficial: OpenAPI gerado pelo backend (springdoc-openapi — **confirmar
 - Erros de validação: `code = VALIDATION_FAILED` + `errors: [{ "field": "...", "code": "..." }]`.
 - Nunca expor stack trace, SQL, nomes de classe ou mensagens de exceção de terceiros.
 
+### Códigos de erro do login (implementados)
+
+| Status | `code` | Quando |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` / `REQUEST_REJECTED` | corpo ausente, inválido ou longo demais |
+| 401 | `INVALID_GOOGLE_TOKEN` | ID token que não é autêntico ou não é para este app |
+| 401 | `INVALID_NONCE` | nonce desconhecido, vencido ou já usado |
+| 401 | `INVALID_REFRESH_TOKEN` | refresh token desconhecido, vencido, revogado ou reutilizado |
+| 401 | `UNAUTHENTICATED` | access token ausente ou inválido, conta excluída ou bloqueada |
+| 403 | `ACCOUNT_BLOCKED` / `ACCESS_DENIED` | conta bloqueada no login / papel insuficiente |
+| 503 | `GOOGLE_UNAVAILABLE` | chaves públicas do Google fora do ar |
+
+`type` só será preenchido quando houver domínio.
+
 ## Endpoints planejados (MVP)
+
+**Implementados:** `/auth/*`, `GET` e `DELETE /users/me` e `/actuator/health`. Os demais são rascunho.
 
 Rascunho para orientar o desenho; cada endpoint é especificado de fato ao ser implementado (TDD).
 
@@ -44,7 +60,7 @@ Rascunho para orientar o desenho; cada endpoint é especificado de fato ao ser i
 | `GET /api/v1/auth/nonce` | pública | Nonce para o login Google |
 | `POST /api/v1/auth/google` | pública | Troca ID token Google por tokens do backend |
 | `POST /api/v1/auth/refresh` | pública (refresh token no corpo) | Rotação de tokens |
-| `POST /api/v1/auth/logout` | usuário | Revoga sessão |
+| `POST /api/v1/auth/logout` | pública (refresh token no corpo) | Revoga sessão; sempre 204 |
 | `GET /api/v1/users/me` | usuário | Perfil mínimo |
 | `DELETE /api/v1/users/me` | usuário | Exclusão de conta (`privacy.md`) |
 | `GET /api/v1/users/me/entitlements` | usuário | Plano, features, `validUntil` |

@@ -1,6 +1,6 @@
 # ADR-004 — Autenticação: Google ID token → sessão própria do backend
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-12-29)
 - **Data:** 2026-10-21
 - **Relacionados:** `docs/authentication.md`, D-003, D-004, D-019
 
@@ -16,7 +16,7 @@ Requisitos: login com Google, OAuth2/OIDC corretos, sem autenticação manual in
 4. Usuário identificado por `(provider, sub)` — nunca por e-mail.
 5. Backend emite **sessão própria**: access token JWT curto (~15 min, chave assimétrica, `kid`) + refresh token opaco (hash no banco, rotação, detecção de reuso, revogável).
 6. API inteira valida apenas os JWTs do backend (Spring Security OAuth2 Resource Server).
-7. MVP: **somente Google** (pendente D-004). Sem senha local.
+7. MVP: **somente Google** (D-004, decidido em 2026-12-29). Sem senha local.
 
 ## Alternativas consideradas
 

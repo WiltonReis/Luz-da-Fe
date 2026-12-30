@@ -11,6 +11,10 @@ paths:
 
 Estratégia completa: `docs/testing.md` e ADR-008.
 
+## Quem escreve
+
+Só o `qa-engineer` cria ou altera testes, fakes e fixtures. Alterar teste existente exige aprovação do humano.
+
 ## Ciclo obrigatório para regra de negócio
 
 1. Escreva o teste que descreve o comportamento.

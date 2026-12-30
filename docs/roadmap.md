@@ -6,7 +6,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 
 - [x] CLAUDE.md, `.claude/rules`, agentes, skills
 - [x] `docs/` e ADRs iniciais
-- [ ] Decisões bloqueantes: D-001 (nome/pacote), D-002 (tradução), D-016 (Git/CI). D-013 (DI/banco local) resolvida em 2026-10-22.
+- [ ] Decisões bloqueantes: D-002 (tradução), D-016 (Git/CI). D-013 (DI/banco local) resolvida em 2026-10-22; D-001 (pacote `br.com.fatcatstudio.luzdafe`) em 2026-11-12.
 
 ## Protótipo visual (feito em 2026-10-21)
 
@@ -14,7 +14,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 
 ## Fase 1 — Bootstrap
 
-- Backend gerado (Java 25, Spring Boot 4.1.x), PostgreSQL local, Flyway, health check, testes de integração com Testcontainers rodando.
+- (feito em 2026-12-29, sem CI) Backend gerado (Java 25, Spring Boot 4.1.x), PostgreSQL local, Flyway, health check, testes de integração com Testcontainers rodando.
 - Mobile gerado (`shared` + `androidApp`, targets iOS só de compilação), tema base, navegação vazia, teste de exemplo.
 - CI mínimo. Comandos reais no `CLAUDE.md`.
 
@@ -24,7 +24,7 @@ Ordem pensada para entregar valor cedo e deixar integrações caras/arriscadas (
 2. **App leitura:** home, Palavra do Dia, orações, cache offline. Sem login (D-003).
 3. **Compartilhamento** (`sharing.md`).
 4. **Lembrete diário local** (D-009) — feito no app em 2026-10-22 (WorkManager + onboarding).
-5. **Login Google + sessão** (`authentication.md`).
+5. **Login Google + sessão** (`authentication.md`) — feito em 2026-12-29 no backend e no app; falta configurar as credenciais (`google-login-setup.md`).
 6. **Favoritos** sincronizados.
 7. **Perfil/configurações + exclusão de conta + consentimento** (`privacy.md`).
 8. **Anúncios** com UMP (D-011, D-012).
