@@ -64,4 +64,15 @@ class LocalFavoritesRepositoryTest {
 
         assertEquals(emptySet(), repository.favorites.value)
     }
+
+    @Test
+    fun clearRemovesEverything() = runTest {
+        val repository = repository()
+        repository.toggle(prayer)
+
+        repository.clear()
+        runCurrent()
+
+        assertEquals(emptyList(), dao.rows)
+    }
 }

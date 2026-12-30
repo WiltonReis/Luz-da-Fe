@@ -6,12 +6,12 @@ import br.com.fatcatstudio.luzdafe.core.entitlement.EntitlementStore
 import br.com.fatcatstudio.luzdafe.core.entitlement.Plan
 import br.com.fatcatstudio.luzdafe.core.entitlement.PurchaseVerifier
 import br.com.fatcatstudio.luzdafe.core.platform.BillingClientFacade
-import br.com.fatcatstudio.luzdafe.core.platform.GoogleSignInClient
 import br.com.fatcatstudio.luzdafe.core.platform.PremiumOffer
 import br.com.fatcatstudio.luzdafe.core.platform.PurchaseResult
-import br.com.fatcatstudio.luzdafe.core.platform.SignInResult
 import br.com.fatcatstudio.luzdafe.core.session.SessionStore
+import br.com.fatcatstudio.luzdafe.core.session.SignInOutcome
 import br.com.fatcatstudio.luzdafe.core.session.UserSession
+import br.com.fatcatstudio.luzdafe.core.session.asProblem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +26,8 @@ data class PlansUiState(
     /** Plano-base cuja compra está em andamento; `null` quando nada está sendo comprado. */
     val purchasingBasePlanId: String? = null,
     val purchaseFailed: Boolean = false,
+    /** Por que o login necessário para assinar não deu certo; `null` se deu ou se a pessoa desistiu. */
+    val signInProblem: SignInOutcome? = null,
     val currentPlan: Plan = Plan.FREE,
     val session: UserSession? = null,
 ) {
@@ -39,7 +41,7 @@ data class PlansUiState(
 class PlansViewModel(
     private val billing: BillingClientFacade,
     private val verifier: PurchaseVerifier,
-    private val signInClient: GoogleSignInClient,
+    private val signIn: suspend () -> SignInOutcome,
     private val entitlementStore: EntitlementStore,
     private val sessionStore: SessionStore,
 ) : ViewModel() {
@@ -64,9 +66,10 @@ class PlansViewModel(
     fun subscribe(offer: PremiumOffer) {
         if (local.value.isBusy) return
         viewModelScope.launch {
-            local.update { it.copy(purchasingBasePlanId = offer.basePlanId, purchaseFailed = false) }
-            if (sessionStore.session.value == null && !signIn()) {
-                local.update { it.copy(purchasingBasePlanId = null) }
+            local.update { it.copy(purchasingBasePlanId = offer.basePlanId, purchaseFailed = false, signInProblem = null) }
+            val signInOutcome = if (sessionStore.session.value == null) signIn() else SignInOutcome.SIGNED_IN
+            if (signInOutcome != SignInOutcome.SIGNED_IN) {
+                local.update { it.copy(purchasingBasePlanId = null, signInProblem = signInOutcome.asProblem()) }
                 return@launch
             }
             when (val result = billing.purchase(offer)) {
@@ -76,13 +79,5 @@ class PlansViewModel(
             }
             local.update { it.copy(purchasingBasePlanId = null) }
         }
-    }
-
-    private suspend fun signIn(): Boolean = when (val result = signInClient.signIn()) {
-        is SignInResult.Success -> {
-            sessionStore.signedIn(UserSession(result.displayName))
-            true
-        }
-        else -> false
     }
 }

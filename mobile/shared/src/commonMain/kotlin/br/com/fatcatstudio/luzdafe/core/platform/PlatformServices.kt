@@ -76,13 +76,34 @@ interface RewardedAds {
 
 enum class RewardedAdResult { REWARD_EARNED, DISMISSED_EARLY, NOT_AVAILABLE }
 
-/** Login com Google (Credential Manager no Android). Devolve o ID token que será validado pelo backend. */
+/**
+ * Login com Google (Credential Manager no Android). Devolve o ID token, que só vale depois de
+ * validado pelo backend.
+ */
 interface GoogleSignInClient {
-    suspend fun signIn(): SignInResult
+    /** [nonce] vem do backend e amarra o ID token a esta tentativa de login. */
+    suspend fun signIn(nonce: String): SignInResult
+
+    /** Ao sair: o próximo login volta a perguntar qual conta usar. */
+    suspend fun clearCredentialState()
 }
 
 sealed interface SignInResult {
-    data class Success(val idToken: String, val displayName: String) : SignInResult
+    data class Success(val idToken: String) : SignInResult {
+        override fun toString() = "Success(hidden)"
+    }
+
     data object Cancelled : SignInResult
+
+    /** O app foi compilado sem o client ID do Google (docs/google-login-setup.md). */
+    data object NotConfigured : SignInResult
     data class Failed(val reason: String) : SignInResult
+}
+
+/** Guarda a sessão cifrada com chave do aparelho (Android Keystore; Keychain no iOS). */
+interface SecureTokenStorage {
+    /** `null` se não há nada gravado ou se não foi possível decifrar. */
+    suspend fun read(): String?
+    suspend fun write(value: String)
+    suspend fun clear()
 }

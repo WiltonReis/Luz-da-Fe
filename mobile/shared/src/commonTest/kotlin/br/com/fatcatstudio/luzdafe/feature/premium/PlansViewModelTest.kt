@@ -6,11 +6,10 @@ import br.com.fatcatstudio.luzdafe.core.entitlement.Plan
 import br.com.fatcatstudio.luzdafe.core.entitlement.PurchaseVerifier
 import br.com.fatcatstudio.luzdafe.core.platform.BillingClientFacade
 import br.com.fatcatstudio.luzdafe.core.platform.BillingPeriod
-import br.com.fatcatstudio.luzdafe.core.platform.GoogleSignInClient
 import br.com.fatcatstudio.luzdafe.core.platform.PremiumOffer
 import br.com.fatcatstudio.luzdafe.core.platform.PurchaseResult
-import br.com.fatcatstudio.luzdafe.core.platform.SignInResult
 import br.com.fatcatstudio.luzdafe.core.session.SessionStore
+import br.com.fatcatstudio.luzdafe.core.session.SignInOutcome
 import br.com.fatcatstudio.luzdafe.core.session.UserSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,9 +48,15 @@ class PlansViewModelTest {
     private fun viewModel(
         offers: List<PremiumOffer> = listOf(monthly),
         purchase: PurchaseResult = PurchaseResult.Success("token-1"),
-        signIn: SignInResult = SignInResult.Success("id-token", "Ana"),
+        signIn: SignInOutcome = SignInOutcome.SIGNED_IN,
         billing: FakeBilling = FakeBilling(offers, purchase),
-    ) = PlansViewModel(billing, verifier, FakeSignIn(signIn), entitlements, sessions)
+    ) = PlansViewModel(
+        billing,
+        verifier,
+        signIn = { signIn.also { if (it == SignInOutcome.SIGNED_IN) sessions.signedIn(UserSession("Ana")) } },
+        entitlements,
+        sessions,
+    )
 
     /** uiState usa WhileSubscribed: precisa de um coletor ativo para refletir mudanças. */
     private fun TestScope.observe(vm: PlansViewModel) = backgroundScope.launch { vm.uiState.collect {} }
@@ -108,7 +113,7 @@ class PlansViewModelTest {
     @Test
     fun cancelledSignInDoesNotStartPurchase() = runTest(dispatcher) {
         val billing = FakeBilling(listOf(monthly), PurchaseResult.Success("token-1"))
-        val vm = viewModel(signIn = SignInResult.Cancelled, billing = billing)
+        val vm = viewModel(signIn = SignInOutcome.CANCELLED, billing = billing)
 
         vm.subscribe(monthly)
         advanceUntilIdle()
@@ -116,6 +121,21 @@ class PlansViewModelTest {
         assertNull(billing.purchasedOffer)
         assertNull(verifier.verifiedToken)
         assertEquals(Plan.FREE, entitlements.entitlements.value.plan)
+    }
+
+    @Test
+    fun explainsWhyTheSignInFailedButNotACancellation() = runTest(dispatcher) {
+        val offline = viewModel(signIn = SignInOutcome.OFFLINE)
+        observe(offline)
+        offline.subscribe(monthly)
+        advanceUntilIdle()
+        assertEquals(SignInOutcome.OFFLINE, offline.uiState.value.signInProblem)
+
+        val cancelled = viewModel(signIn = SignInOutcome.CANCELLED)
+        observe(cancelled)
+        cancelled.subscribe(monthly)
+        advanceUntilIdle()
+        assertNull(cancelled.uiState.value.signInProblem)
     }
 
     @Test
@@ -150,9 +170,5 @@ class PlansViewModelTest {
             verifiedToken = purchaseToken
             return Entitlements.Premium
         }
-    }
-
-    private class FakeSignIn(private val result: SignInResult) : GoogleSignInClient {
-        override suspend fun signIn() = result
     }
 }

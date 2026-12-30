@@ -33,4 +33,12 @@ class FakePlaylistDao : PlaylistDao {
     override suspend fun insertPrayers(prayers: List<PlaylistPrayerEntity>) {
         items.value = items.value + prayers
     }
+
+    override suspend fun deleteAllPrayers() {
+        items.value = emptyList()
+    }
+
+    override suspend fun deleteAllPlaylists() {
+        playlists.value = emptyList()
+    }
 }

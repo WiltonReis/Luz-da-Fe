@@ -17,6 +17,9 @@ fun dailyWordKey(dailyWord: DailyWord) = FavoriteKey(FavoriteType.DAILY_WORD, da
 interface FavoritesRepository {
     val favorites: StateFlow<Set<FavoriteKey>>
     fun toggle(key: FavoriteKey)
+
+    /** Apaga todos (exclusão de conta). */
+    fun clear()
 }
 
 class InMemoryFavoritesRepository(initial: Set<FavoriteKey> = emptySet()) : FavoritesRepository {
@@ -25,5 +28,9 @@ class InMemoryFavoritesRepository(initial: Set<FavoriteKey> = emptySet()) : Favo
 
     override fun toggle(key: FavoriteKey) {
         state.update { current -> if (key in current) current - key else current + key }
+    }
+
+    override fun clear() {
+        state.value = emptySet()
     }
 }

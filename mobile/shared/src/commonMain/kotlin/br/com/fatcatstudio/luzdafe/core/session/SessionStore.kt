@@ -4,9 +4,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class UserSession(val displayName: String)
+/** [displayName] é `null` quando o Google não informa um nome. */
+data class UserSession(val displayName: String?)
 
-/** Protótipo: sessão em memória. Real: tokens do backend em SecureTokenStorage (docs/authentication.md). */
+/** Quem está conectado, para a UI. Os tokens ficam no [SessionManager], nunca aqui. */
 class SessionStore {
     private val state = MutableStateFlow<UserSession?>(null)
     val session: StateFlow<UserSession?> = state.asStateFlow()

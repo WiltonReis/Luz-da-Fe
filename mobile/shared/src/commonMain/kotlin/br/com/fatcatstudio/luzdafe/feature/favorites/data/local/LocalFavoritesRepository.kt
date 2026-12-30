@@ -32,6 +32,8 @@ class LocalFavoritesRepository(
         }
     }
 
+    override fun clear() = writer.enqueue { dao.deleteAll() }
+
     /** Tipo desconhecido (gravado por uma versão mais nova do app) é ignorado, não derruba a lista. */
     private fun FavoriteEntity.toKey(): FavoriteKey? =
         FavoriteType.entries.firstOrNull { it.name == type }?.let { FavoriteKey(it, itemId) }

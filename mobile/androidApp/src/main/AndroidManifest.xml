@@ -4,6 +4,9 @@
     <!-- Lembrete diário local (D-009). Android 13+ pede ao usuário no onboarding. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Login e sessão no backend. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".PalavraApplication"
         android:allowBackup="false"
@@ -13,6 +16,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import br.com.fatcatstudio.luzdafe.core.entitlement.Plan
 import br.com.fatcatstudio.luzdafe.core.session.UserSession
 import br.com.fatcatstudio.luzdafe.resources.Res
+import br.com.fatcatstudio.luzdafe.resources.account_without_name
 import br.com.fatcatstudio.luzdafe.resources.greeting_afternoon
 import br.com.fatcatstudio.luzdafe.resources.greeting_evening
 import br.com.fatcatstudio.luzdafe.resources.greeting_morning
@@ -82,7 +83,7 @@ fun AppHeader(
                     color = colors.onPrimaryContainer.copy(alpha = 0.7f),
                 )
                 Text(
-                    session?.displayName ?: stringResource(Res.string.header_guest),
+                    session?.let { it.displayName ?: stringResource(Res.string.account_without_name) } ?: stringResource(Res.string.header_guest),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.onPrimaryContainer,
                     maxLines = 1,

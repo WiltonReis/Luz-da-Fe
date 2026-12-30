@@ -23,6 +23,9 @@ interface PlaylistRepository {
 
     /** Leva a oração da posição [from] para [to]. Posição inválida não muda nada. */
     fun movePrayer(playlistId: String, from: Int, to: Int)
+
+    /** Apaga todas (exclusão de conta). */
+    fun clear()
 }
 
 class InMemoryPlaylistRepository : PlaylistRepository {
@@ -51,6 +54,10 @@ class InMemoryPlaylistRepository : PlaylistRepository {
 
     override fun movePrayer(playlistId: String, from: Int, to: Int) = edit(playlistId) {
         it.copy(prayerIds = it.prayerIds.moved(from, to))
+    }
+
+    override fun clear() {
+        state.value = emptyList()
     }
 
     private fun edit(playlistId: String, change: (Playlist) -> Playlist) {

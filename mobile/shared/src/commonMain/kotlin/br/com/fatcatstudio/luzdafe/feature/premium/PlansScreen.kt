@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.fatcatstudio.luzdafe.app.AppContainer
 import br.com.fatcatstudio.luzdafe.core.designsystem.LoadingBox
 import br.com.fatcatstudio.luzdafe.core.designsystem.PalavraTopBar
+import br.com.fatcatstudio.luzdafe.core.session.SignInProblemText
 import br.com.fatcatstudio.luzdafe.core.entitlement.Plan
 import br.com.fatcatstudio.luzdafe.core.platform.BillingPeriod
 import br.com.fatcatstudio.luzdafe.core.platform.PremiumOffer
@@ -77,7 +78,7 @@ fun PlansRoute(container: AppContainer, onBack: () -> Unit) {
         PlansViewModel(
             container.billingClient,
             container.purchaseVerifier,
-            container.signInClient,
+            container.sessionManager::signIn,
             container.entitlementStore,
             container.sessionStore,
         )
@@ -118,6 +119,7 @@ fun PlansScreen(state: PlansUiState, onBack: () -> Unit, onSubscribe: (PremiumOf
                 }
             }
 
+            state.signInProblem?.let { SignInProblemText(it) }
             if (state.purchaseFailed) {
                 Text(stringResource(Res.string.premium_purchase_failed), color = MaterialTheme.colorScheme.error)
             }

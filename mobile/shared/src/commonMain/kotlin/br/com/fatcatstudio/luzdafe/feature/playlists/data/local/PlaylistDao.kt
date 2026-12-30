@@ -79,4 +79,16 @@ interface PlaylistDao {
         deletePrayers(playlistId)
         deletePlaylist(playlistId)
     }
+
+    @Query("DELETE FROM playlist_prayers")
+    suspend fun deleteAllPrayers()
+
+    @Query("DELETE FROM playlists")
+    suspend fun deleteAllPlaylists()
+
+    @Transaction
+    suspend fun deleteAll() {
+        deleteAllPrayers()
+        deleteAllPlaylists()
+    }
 }

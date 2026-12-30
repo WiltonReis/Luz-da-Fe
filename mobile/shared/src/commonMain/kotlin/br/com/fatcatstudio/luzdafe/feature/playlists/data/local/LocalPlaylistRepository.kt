@@ -45,6 +45,8 @@ class LocalPlaylistRepository(
 
     override fun movePrayer(playlistId: String, from: Int, to: Int) = editPrayers(playlistId) { it.moved(from, to) }
 
+    override fun clear() = writer.enqueue { dao.deleteAll() }
+
     /** Lê a ordem gravada, aplica a mudança e regrava (posições sempre 0..n-1). */
     private fun editPrayers(playlistId: String, change: (List<String>) -> List<String>) = writer.enqueue {
         val current = dao.prayerIds(playlistId)

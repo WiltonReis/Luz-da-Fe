@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room3)
 }
@@ -22,6 +23,10 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
         withHostTest { }
+        // O que só existe no aparelho (Android Keystore): ./gradlew :shared:connectedAndroidDeviceTest
+        withDeviceTest {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
 
     // Targets iOS existem apenas para o compilador rejeitar APIs Android/JVM em commonMain (ADR-001).
@@ -47,15 +52,27 @@ kotlin {
             api(libs.kotlinx.datetime)
             implementation(libs.room3.runtime)
             implementation(libs.sqlite.bundled)
+            implementation(libs.ktor.client.core)
+            implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
             implementation(libs.androidx.work.runtime)
             implementation(libs.androidx.core)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.play.services.auth)
+            implementation(libs.google.id)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.junit)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }

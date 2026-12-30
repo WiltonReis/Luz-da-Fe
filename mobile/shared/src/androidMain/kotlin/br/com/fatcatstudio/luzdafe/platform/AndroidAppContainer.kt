@@ -1,19 +1,35 @@
 package br.com.fatcatstudio.luzdafe.platform
 
+import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import br.com.fatcatstudio.luzdafe.app.AppContainer
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
 import kotlin.time.Instant
 
-fun createAndroidAppContainer(context: Context): AppContainer {
-    val appContext = context.applicationContext
+/** Configuração por build type, vinda do `androidApp` (docs/google-login-setup.md). */
+data class BackendConfig(val apiBaseUrl: String, val googleWebClientId: String)
+
+fun createAndroidAppContainer(application: Application, config: BackendConfig): AppContainer {
+    val appContext: Context = application
     return AppContainer(
         shareLauncher = AndroidShareLauncher(appContext),
         applicationId = appContext.packageName,
         installedAt = Instant.fromEpochMilliseconds(firstInstallTimeMillis(appContext)),
         database = createAppDatabase(appContext),
         reminderScheduler = WorkManagerDailyReminderScheduler(appContext),
+        googleSignInClient = AndroidGoogleSignInClient(application, config.googleWebClientId),
+        tokenStorage = KeystoreTokenStorage(appContext),
+        httpClient = HttpClient(OkHttp) {
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 20_000
+            }
+        },
+        apiBaseUrl = config.apiBaseUrl,
     )
 }
 

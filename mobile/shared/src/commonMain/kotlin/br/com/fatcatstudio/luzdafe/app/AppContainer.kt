@@ -5,15 +5,19 @@ import br.com.fatcatstudio.luzdafe.core.ads.InterstitialAdCoordinator
 import br.com.fatcatstudio.luzdafe.core.ads.InterstitialAdPolicy
 import br.com.fatcatstudio.luzdafe.core.ads.PacedRewardedAds
 import br.com.fatcatstudio.luzdafe.core.entitlement.EntitlementStore
+import br.com.fatcatstudio.luzdafe.core.entitlement.Entitlements
 import br.com.fatcatstudio.luzdafe.core.entitlement.PurchaseVerifier
 import br.com.fatcatstudio.luzdafe.core.database.AppDatabase
+import br.com.fatcatstudio.luzdafe.core.network.AuthApi
 import br.com.fatcatstudio.luzdafe.core.platform.BillingClientFacade
 import br.com.fatcatstudio.luzdafe.core.platform.DailyReminderScheduler
 import br.com.fatcatstudio.luzdafe.core.platform.GoogleSignInClient
 import br.com.fatcatstudio.luzdafe.core.platform.RewardedAds
+import br.com.fatcatstudio.luzdafe.core.platform.SecureTokenStorage
 import br.com.fatcatstudio.luzdafe.core.platform.ShareLauncher
 import br.com.fatcatstudio.luzdafe.core.preferences.UserPreferencesStore
 import br.com.fatcatstudio.luzdafe.core.preferences.local.LocalUserPreferencesStorage
+import br.com.fatcatstudio.luzdafe.core.session.SessionManager
 import br.com.fatcatstudio.luzdafe.core.session.SessionStore
 import br.com.fatcatstudio.luzdafe.core.share.ShareTextBuilder
 import br.com.fatcatstudio.luzdafe.feature.dailyword.data.DailyWordRepository
@@ -24,14 +28,15 @@ import br.com.fatcatstudio.luzdafe.feature.playlists.data.local.LocalPlaylistRep
 import br.com.fatcatstudio.luzdafe.feature.playlists.data.PlaylistRepository
 import br.com.fatcatstudio.luzdafe.feature.prayer.data.PrayerRepository
 import br.com.fatcatstudio.luzdafe.prototype.PrototypeBillingClient
-import br.com.fatcatstudio.luzdafe.prototype.PrototypeGoogleSignInClient
 import br.com.fatcatstudio.luzdafe.prototype.PrototypeVideoAds
 import br.com.fatcatstudio.luzdafe.prototype.PrototypePurchaseVerifier
 import br.com.fatcatstudio.luzdafe.prototype.SampleDailyWordRepository
 import br.com.fatcatstudio.luzdafe.prototype.SamplePrayerRepository
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -49,6 +54,11 @@ class AppContainer(
     installedAt: Instant,
     database: AppDatabase,
     reminderScheduler: DailyReminderScheduler,
+    googleSignInClient: GoogleSignInClient,
+    tokenStorage: SecureTokenStorage,
+    httpClient: HttpClient,
+    /** Endereço do backend, definido por build type em `androidApp`. */
+    apiBaseUrl: String,
 ) {
     /** Vive enquanto o processo do app: gravações no banco e reagendamento do lembrete. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -66,7 +76,7 @@ class AppContainer(
     )
     val billingClient: BillingClientFacade = PrototypeBillingClient()
     val purchaseVerifier: PurchaseVerifier = PrototypePurchaseVerifier()
-    val signInClient: GoogleSignInClient = PrototypeGoogleSignInClient()
+    val sessionManager = SessionManager(AuthApi(httpClient, apiBaseUrl), googleSignInClient, tokenStorage, sessionStore)
     val shareTextBuilder = ShareTextBuilder(applicationId)
 
     /**
@@ -93,4 +103,15 @@ class AppContainer(
 
     /** Data local do dispositivo (D-007). */
     val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+
+    /** Exclusão de conta: o aparelho também esquece o que era da pessoa (docs/privacy.md). */
+    fun clearLocalData() {
+        favoritesRepository.clear()
+        playlistRepository.clear()
+        entitlementStore.update(Entitlements.Free)
+    }
+
+    init {
+        appScope.launch { sessionManager.restore() }
+    }
 }

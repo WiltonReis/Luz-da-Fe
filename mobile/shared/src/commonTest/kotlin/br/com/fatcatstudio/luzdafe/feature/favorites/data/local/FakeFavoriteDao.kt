@@ -21,4 +21,8 @@ class FakeFavoriteDao : FavoriteDao {
     override suspend fun delete(type: String, itemId: String) {
         rows = rows.filterNot { it.type == type && it.itemId == itemId }
     }
+
+    override suspend fun deleteAll() {
+        rows = emptyList()
+    }
 }

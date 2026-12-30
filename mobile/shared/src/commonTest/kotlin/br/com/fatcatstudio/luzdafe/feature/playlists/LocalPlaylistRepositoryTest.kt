@@ -75,4 +75,17 @@ class LocalPlaylistRepositoryTest {
 
         assertEquals(listOf("p9"), reopened.playlists.value.single().prayerIds)
     }
+
+    @Test
+    fun clearRemovesEveryPlaylistAndItsPrayers() = runTest {
+        val repository = repository()
+        val playlist = repository.create("A")
+        repository.addPrayer(playlist.id, "p1")
+
+        repository.clear()
+        runCurrent()
+
+        assertTrue(repository.playlists.value.isEmpty())
+        assertTrue(dao.positions(playlist.id).isEmpty())
+    }
 }

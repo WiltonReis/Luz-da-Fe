@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.fatcatstudio.luzdafe.app.AppContainer
 import br.com.fatcatstudio.luzdafe.core.designsystem.PalavraTopBar
 import br.com.fatcatstudio.luzdafe.core.designsystem.SectionCard
@@ -49,9 +50,14 @@ import br.com.fatcatstudio.luzdafe.resources.profile_reminder_open_settings
 import br.com.fatcatstudio.luzdafe.resources.profile_reminder_permission_off
 import br.com.fatcatstudio.luzdafe.core.entitlement.Entitlements
 import br.com.fatcatstudio.luzdafe.core.entitlement.Feature
-import br.com.fatcatstudio.luzdafe.core.platform.SignInResult
+import br.com.fatcatstudio.luzdafe.core.session.DeleteAccountOutcome
+import br.com.fatcatstudio.luzdafe.core.session.SignInProblemText
 import br.com.fatcatstudio.luzdafe.core.session.UserSession
 import br.com.fatcatstudio.luzdafe.resources.Res
+import br.com.fatcatstudio.luzdafe.resources.account_without_name
+import br.com.fatcatstudio.luzdafe.resources.delete_account_failed
+import br.com.fatcatstudio.luzdafe.resources.delete_account_session_expired
+import br.com.fatcatstudio.luzdafe.resources.sign_in_problem_offline
 import br.com.fatcatstudio.luzdafe.resources.credits_body
 import br.com.fatcatstudio.luzdafe.resources.delete_account_body
 import br.com.fatcatstudio.luzdafe.resources.delete_account_confirm
@@ -86,6 +92,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPermission, onOpenPlans: () -> Unit) {
+    val accountViewModel = viewModel { AccountViewModel(container.sessionManager, container::clearLocalData) }
+    val account by accountViewModel.uiState.collectAsStateWithLifecycle()
     val session by container.sessionStore.session.collectAsStateWithLifecycle()
     val entitlements by container.entitlementStore.entitlements.collectAsStateWithLifecycle()
     val reminder = container.preferencesStore.preferences.collectAsStateWithLifecycle().value?.reminder ?: ReminderSettings()
@@ -97,7 +105,6 @@ fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPe
         onPauseOrDispose { }
     }
     val scope = rememberCoroutineScope()
-    var signingIn by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<StringResource?>(null) }
     var dialogBody by remember { mutableStateOf<StringResource?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -110,16 +117,9 @@ fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPe
         ) {
             AccountSection(
                 session = session,
-                signingIn = signingIn,
-                onSignIn = {
-                    signingIn = true
-                    scope.launch {
-                        val result = container.signInClient.signIn()
-                        if (result is SignInResult.Success) container.sessionStore.signedIn(UserSession(result.displayName))
-                        signingIn = false
-                    }
-                },
-                onSignOut = container.sessionStore::signOut,
+                state = account,
+                onSignIn = accountViewModel::signIn,
+                onSignOut = accountViewModel::signOut,
             )
 
             PlanSection(
@@ -170,6 +170,7 @@ fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPe
             if (session != null) {
                 OutlinedButton(
                     onClick = { confirmDelete = true },
+                    enabled = !account.isBusy,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
@@ -198,10 +199,8 @@ fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPe
             text = { Text(stringResource(Res.string.delete_account_body)) },
             confirmButton = {
                 TextButton(onClick = {
-                    // Protótipo: real = DELETE /api/v1/users/me (docs/privacy.md).
                     confirmDelete = false
-                    container.sessionStore.signOut()
-                    container.entitlementStore.update(Entitlements.Free)
+                    accountViewModel.deleteAccount()
                 }) {
                     Text(stringResource(Res.string.delete_account_confirm), color = MaterialTheme.colorScheme.error)
                 }
@@ -212,14 +211,14 @@ fun ProfileRoute(container: AppContainer, notificationPermission: NotificationPe
 }
 
 @Composable
-private fun AccountSection(session: UserSession?, signingIn: Boolean, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun AccountSection(session: UserSession?, state: AccountUiState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
     SectionCard {
         SectionLabel(stringResource(Res.string.profile_section_account))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Filled.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(
                 if (session != null) {
-                    stringResource(Res.string.profile_signed_in_as, session.displayName)
+                    stringResource(Res.string.profile_signed_in_as, session.displayName ?: stringResource(Res.string.account_without_name))
                 } else {
                     stringResource(Res.string.profile_guest)
                 },
@@ -228,11 +227,25 @@ private fun AccountSection(session: UserSession?, signingIn: Boolean, onSignIn: 
             )
         }
         if (session == null) {
-            Button(onClick = onSignIn, enabled = !signingIn, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onSignIn, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.profile_sign_in_google))
             }
         } else {
-            TextButton(onClick = onSignOut) { Text(stringResource(Res.string.profile_sign_out)) }
+            TextButton(onClick = onSignOut, enabled = !state.isBusy) { Text(stringResource(Res.string.profile_sign_out)) }
+        }
+        state.signInProblem?.let { SignInProblemText(it) }
+        state.deleteProblem?.let { problem ->
+            Text(
+                stringResource(
+                    when (problem) {
+                        DeleteAccountOutcome.OFFLINE -> Res.string.sign_in_problem_offline
+                        DeleteAccountOutcome.SESSION_EXPIRED -> Res.string.delete_account_session_expired
+                        else -> Res.string.delete_account_failed
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
     }
 }

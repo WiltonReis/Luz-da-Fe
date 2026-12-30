@@ -4,15 +4,13 @@ import br.com.fatcatstudio.luzdafe.core.entitlement.Entitlements
 import br.com.fatcatstudio.luzdafe.core.entitlement.PurchaseVerifier
 import br.com.fatcatstudio.luzdafe.core.platform.BillingClientFacade
 import br.com.fatcatstudio.luzdafe.core.platform.BillingPeriod
-import br.com.fatcatstudio.luzdafe.core.platform.GoogleSignInClient
 import br.com.fatcatstudio.luzdafe.core.platform.PremiumOffer
 import br.com.fatcatstudio.luzdafe.core.platform.PurchaseResult
-import br.com.fatcatstudio.luzdafe.core.platform.SignInResult
 import kotlinx.coroutines.delay
 
 /*
- * Simulações usadas apenas no protótipo visual. Nenhuma conversa com Google, Play ou backend acontece.
- * Serão substituídas por: Credential Manager, Play Billing Library e chamadas ao backend.
+ * Simulações usadas apenas no protótipo visual. Nenhuma conversa com Play ou backend acontece.
+ * Serão substituídas por: Play Billing Library e chamadas ao backend.
  */
 
 class PrototypeBillingClient : BillingClientFacade {
@@ -40,12 +38,5 @@ class PrototypePurchaseVerifier : PurchaseVerifier {
     override suspend fun verify(purchaseToken: String): Entitlements {
         delay(500)
         return Entitlements.Premium
-    }
-}
-
-class PrototypeGoogleSignInClient : GoogleSignInClient {
-    override suspend fun signIn(): SignInResult {
-        delay(700)
-        return SignInResult.Success(idToken = "prototype-id-token", displayName = "Usuário de teste")
     }
 }

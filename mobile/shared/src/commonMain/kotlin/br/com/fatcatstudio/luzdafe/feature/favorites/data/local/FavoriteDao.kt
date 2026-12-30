@@ -28,4 +28,7 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE type = :type AND item_id = :itemId")
     suspend fun delete(type: String, itemId: String)
+
+    @Query("DELETE FROM favorites")
+    suspend fun deleteAll()
 }
