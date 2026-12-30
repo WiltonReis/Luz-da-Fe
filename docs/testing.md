@@ -25,7 +25,7 @@ TDD é obrigatório para regra de negócio. Para código de cola sem lógica (co
 - `Clock` fixo injetado; nunca `Instant.now()` direto em código de domínio/aplicação.
 - Fakes em memória para ports (`InMemorySubscriptionRepository`), reutilizados entre testes.
 - Mockito: só para fronteiras externas sem fake viável.
-- Integrações Google (JWKS, Play Developer API): servidor HTTP stub em teste de integração com payloads copiados da doc oficial. Ferramenta (WireMock ou MockWebServer) decidida quando o primeiro adapter for escrito — dependência só de teste.
+- Integrações Google (JWKS, Play Developer API): servidor HTTP stub em teste de integração com payloads copiados da doc oficial. `FakeGoogle` usa o servidor HTTP do próprio JDK, sem dependência extra.
 - Testes de arquitetura (opcional, proposto): ArchUnit para garantir `domain` sem Spring/JPA e direção das camadas (ADR-009). Dependência só de teste.
 
 ### Casos que precisam de testes exaustivos

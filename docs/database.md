@@ -33,11 +33,14 @@ PostgreSQL + Flyway (ADR-005). Versão alvo: 18, sujeita ao provedor escolhido e
 ## Modelo inicial (proposta — será refinada por TDD)
 
 ```
-users                (id, display_name, status, created_at, updated_at, deleted_at?)
+-- implementado (V202612291200__create_identity.sql)
+users                (id, display_name?, status, created_at, updated_at)
 external_identities  (id, user_id→users, provider, subject, email, email_verified, created_at)
                      UNIQUE(provider, subject)
 user_roles           (user_id→users, role)
-refresh_tokens       (id, user_id→users, family_id, token_hash, expires_at, revoked_at, replaced_by, created_at)
+refresh_tokens       (id, user_id→users, family_id, token_hash, expires_at, revoked_at?, replaced_by?, created_at)
+login_nonces         (nonce_hash PK, expires_at, used_at?)
+-- proposta
 
 bible_translations   (id, code, name, language, license, attribution_text, source_url, source_version, imported_at)
 bible_books          (code PK ex. 'PSA', canonical_order, name_pt)

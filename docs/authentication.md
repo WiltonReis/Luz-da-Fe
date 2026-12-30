@@ -1,6 +1,6 @@
 # Autenticação e autorização
 
-Decisão registrada no ADR-004 (status: Proposto). Antes de implementar, **releia a documentação oficial atual** de Credential Manager / Sign in with Google e de verificação de ID token — os nomes de classes abaixo são referência, não contrato.
+Decisão registrada no ADR-004. **Implementado em 2026-12-29** (`backend/…/identity`, `mobile/shared/…/core/session`), só com Google (D-004). Credenciais e configuração: [google-login-setup.md](google-login-setup.md).
 
 ## Conceitos (para não confundir)
 
@@ -17,7 +17,7 @@ Decisão registrada no ADR-004 (status: Proposto). Antes de implementar, **relei
 
 ```
 App (Android)                         Backend                                  Google
-     │ 1. GET /api/v1/auth/nonce  ──────▶│ gera nonce assinado (HMAC + expiração curta)
+     │ 1. GET /api/v1/auth/nonce  ──────▶│ gera nonce aleatório (10 min, uso único) e grava só o hash
      │◀──────────────── nonce ───────────│
      │ 2. Credential Manager: GetGoogleIdOption(serverClientId = WEB client ID, nonce)
      │──────────────────────────────────────────────────────────────────────▶ │
@@ -28,8 +28,8 @@ App (Android)                         Backend                                  G
      │                                   │    - iss ∈ {accounts.google.com, https://accounts.google.com}
      │                                   │    - aud == WEB client ID (configuração)
      │                                   │    - exp/iat com tolerância de relógio pequena
-     │                                   │    - nonce válido, não expirado, não reutilizado
-     │                                   │    - email_verified == true (se e-mail for usado)
+     │                                   │    - nonce válido, não expirado, não reutilizado (por último: só token autêntico o consome)
+     │                                   │    - email_verified == true
      │                                   │ 5. encontra/cria User por (provider=GOOGLE, sub)
      │                                   │    — NUNCA por e-mail (e-mail pode mudar)
      │                                   │ 6. emite access token (JWT, ~15 min) + refresh token (opaco)
@@ -53,22 +53,22 @@ App (Android)                         Backend                                  G
 ## Detalhes do backend
 
 - Spring Security, `oauth2-resource-server` para validar **nossos** JWTs.
-- Validação do ID token do Google com o `NimbusJwtDecoder` do próprio Spring Security (JWKS `https://www.googleapis.com/oauth2/v3/certs` — confirmar URL na doc) + validadores de `iss`/`aud`/`exp`. Evita dependência extra do Google API Client. Implementado como adapter de `ExternalIdentityVerifier`.
-- Assinatura dos nossos JWTs: par de chaves assimétricas (ES256 ou RS256) vindo de secret do ambiente; `kid` no header para permitir rotação de chave.
-- Claims do access token: `sub` (UUID interno), `iat`, `exp`, `roles`. **Sem** e-mail, sem status Premium (entitlement é consultado, não embutido — muda a qualquer momento).
-- Refresh token: 256 bits aleatórios, armazenado como SHA-256, validade proposta 60 dias, rotação a cada uso. **Detecção de reuso**: se um refresh token já rotacionado for apresentado, revogar toda a família (sessão) do usuário.
-- Logout: revoga a família do refresh token atual.
+- Validação do ID token do Google com o `NimbusJwtDecoder` do próprio Spring Security (JWKS `https://www.googleapis.com/oauth2/v3/certs`) + validadores de `iss`/`aud`/`exp`. Evita dependência extra do Google API Client. Implementado como adapter de `ExternalIdentityVerifier`.
+- Assinatura dos nossos JWTs: RS256, chave privada RSA (≥ 2048 bits) vinda de secret do ambiente (`JWT_SIGNING_KEY`); `kid` = impressão digital da chave. Trocar a chave invalida os access tokens em circulação, e o app renova sozinho com o refresh token.
+- Claims do access token: `iss`, `aud`, `sub` (UUID interno), `iat`, `exp`, `roles`. **Sem** e-mail, sem status Premium (entitlement é consultado, não embutido — muda a qualquer momento).
+- Refresh token: 256 bits aleatórios, armazenado como SHA-256, validade de 60 dias, rotação a cada uso. **Detecção de reuso**: se um refresh token já rotacionado for apresentado, revogar toda a família (sessão) daquele login; outros aparelhos continuam. As operações de sessão de um usuário são serializadas por lock na linha de `users`, para um roubo detectado durante uma renovação também matar o token recém-criado.
+- Logout: revoga a família do refresh token enviado no corpo; não exige access token válido. **O access token já emitido vale até expirar (≤ 15 min)**: é o custo de não consultar o banco em toda chamada. `GET /users/me` consulta e recusa conta excluída ou bloqueada na hora.
 - Exclusão de conta: revoga tudo e apaga dados (`privacy.md`).
-- Rate limiting específico em `/auth/**` (D-014).
+- Rate limiting específico em `/auth/**` (D-014): **ainda não existe; obrigatório antes de expor o backend na internet** (cada nonce grava uma linha; as vencidas são apagadas de hora em hora).
 - Papéis: `USER` padrão; `ADMIN` conforme D-019.
 
 ## Detalhes do mobile
 
-- `GoogleSignInClient` (interface em `commonMain`) → implementação Android com Credential Manager (`GetGoogleIdOption` ou `GetSignInWithGoogleOption` — escolher conforme UX do botão; confirmar na doc).
+- `GoogleSignInClient` (interface em `commonMain`) → implementação Android com Credential Manager (`GetSignInWithGoogleOption`, o fluxo de botão).
 - `serverClientId` = **Web client ID** (não o Android client ID). Ambos os client IDs são criados no Google Cloud Console; o Android client ID é vinculado ao SHA-1 do certificado de assinatura (debug, upload e **app signing da Play**).
-- Interceptor do Ktor (`Auth` plugin, bearer) faz refresh automático e serializa refreshes concorrentes.
-- `SecureTokenStorage`: Android Keystore. Jetpack Security Crypto (`EncryptedSharedPreferences`) está depreciado — escolher abordagem atual no momento da implementação.
-- Logout local limpa tokens e chama `/auth/logout`; também `CredentialManager.clearCredentialState`.
+- `SessionManager` faz o refresh quando o access token vence e serializa as mudanças de sessão com um mutex.
+- `SecureTokenStorage`: `KeystoreTokenStorage`, arquivo AES-256-GCM em `noBackupFilesDir` com chave no Android Keystore (Jetpack Security Crypto está depreciado).
+- Logout local limpa tokens (mesmo offline) e chama `/auth/logout`; também `CredentialManager.clearCredentialState`.
 
 ## Futuro iOS
 
@@ -76,6 +76,6 @@ App (Android)                         Backend                                  G
 
 ## Em aberto
 
-- **DECISION NEEDED (D-004):** só Google no MVP (recomendado).
+- TODO: tela de consentimento no primeiro login (`privacy.md`), quando houver política de privacidade.
 - TODO: definir validade final de access/refresh token após medir uso.
 - TODO: avaliar Play Integrity API contra abuso (pós-MVP).

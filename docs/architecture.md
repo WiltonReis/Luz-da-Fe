@@ -99,7 +99,7 @@ Onde há port (interface) e por quê:
 | Port | Módulo | Motivo |
 |---|---|---|
 | `ExternalIdentityVerifier` | identity | Integração externa (Google); futura Apple |
-| `UserRepository`, `RefreshTokenRepository` | identity | Domínio com invariantes; teste com fake |
+| `UserRepository`, `RefreshTokenRepository`, `LoginNonceRepository` | identity | Domínio com invariantes; teste com fake |
 | `StoreSubscriptionVerifier` | subscription | Google Play hoje, App Store no futuro (ADR-006) |
 | `SubscriptionRepository` | subscription | Regras críticas testadas com fake em memória |
 | `NarrationGenerator`, `AudioStorage` | (futuro) narration | ADR-010 — **não criar agora** |
@@ -132,7 +132,7 @@ Jobs: `@Scheduled` no próprio processo (ex.: reconciliação diária de assinat
 | `ShareLauncher` | `Intent.ACTION_SEND` (Sharesheet); imagem via `FileProvider` | `UIActivityViewController` | API nativa |
 | `DailyReminderScheduler` | WorkManager + notificação | `UNUserNotificationCenter` | API nativa |
 | `NotificationPermission` | `POST_NOTIFICATIONS` (Android 13+) | `UNUserNotificationCenter.requestAuthorization` | Permissão nativa (pedido precisa da Activity) |
-| `SecureTokenStorage` | Android Keystore | Keychain | Segurança |
+| `SecureTokenStorage` | arquivo AES-GCM com chave no Android Keystore | Keychain | Segurança |
 
 Não há interface para HTTP, serialização, datas ou o Room: já são multiplataforma. (Os repositórios locais implementam as interfaces de repositório que já existiam; a versão em memória fica para testes.)
 

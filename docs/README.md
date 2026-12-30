@@ -8,6 +8,7 @@
 | [glossary.md](glossary.md) | Termos do domínio pt-BR ↔ inglês do código |
 | [architecture.md](architecture.md) | Arquitetura de backend e mobile, estrutura de diretórios, stack |
 | [authentication.md](authentication.md) | Fluxo Google + sessão do backend |
+| [google-login-setup.md](google-login-setup.md) | **Credenciais e passo a passo para o login funcionar** |
 | [monetization.md](monetization.md) | Assinatura, entitlements, Google Play, anúncios |
 | [sharing.md](sharing.md) | Compartilhamento, links e crescimento orgânico |
 | [api.md](api.md) | Convenções REST, erros, endpoints planejados |
